@@ -866,6 +866,44 @@ class TurboSign:
         )
 
     @classmethod
+    async def change_recipient_email(
+        cls,
+        document_id: str,
+        recipient_id: str,
+        email: str
+    ) -> Dict[str, Any]:
+        """
+        Fix a signer's email address on a document that is out for signing
+
+        Use it when a signer's email bounced or was blocked (``emailDelivery`` on
+        ``get_recipients``, or the ``signature.recipient.email_bounced`` webhook). The old
+        signing link stops working and the signer gets a fresh request at the new address
+        when it is their turn. Only a signer who has not signed can be changed.
+
+        Args:
+            document_id: ID of the document
+            recipient_id: ID of the signer to fix
+            email: The corrected address
+
+        Returns:
+            Dict with:
+                - recipientId: The signer (str)
+                - email: The address now on the signer (str)
+                - resent: Whether a new signing request went out (bool)
+                - notResentReason: "not_their_turn", "single_use_link" or "send_failed";
+                  None when it was resent
+
+        Example:
+            >>> result = await TurboSign.change_recipient_email("doc-123", "rec-1", "dana@example.com")
+            >>> print(result["resent"])
+        """
+        client = cls._get_client()
+        return await client.patch(
+            f"/turbosign/documents/{document_id}/recipients/{recipient_id}/email",
+            data={"email": email}
+        )
+
+    @classmethod
     async def get_audit_trail(cls, document_id: str) -> Dict[str, Any]:
         """
         Get audit trail for a document

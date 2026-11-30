@@ -26,6 +26,7 @@ final class RecipientSignatureStatus
         public ?string $signedOn,
         public int $signingOrder,
         public RecipientDelivery $delivery,
+        public EmailDelivery $emailDelivery = new EmailDelivery(null, null, null),
     ) {}
 
     /**
@@ -50,6 +51,7 @@ final class RecipientSignatureStatus
             signedOn: $data['signedOn'] ?? null,
             signingOrder: (int) ($data['signingOrder'] ?? 0),
             delivery: RecipientDelivery::fromArray($data['delivery'] ?? []),
+            emailDelivery: EmailDelivery::fromArray($data['emailDelivery'] ?? []),
         );
     }
 }

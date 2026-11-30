@@ -60,6 +60,14 @@ The signed PDF fails to finalize (e.g. a KMS signing error). The document is
 WEBHOOK_EVENT_VOIDED = "signature.document.voided"
 """The document is voided or cancelled."""
 
+WEBHOOK_EVENT_EMAIL_BOUNCED = "signature.recipient.email_bounced"
+"""
+A signer's signing email bounced, was blocked, or was reported as spam. ``data`` has
+``document_id``, ``title``, ``recipient_id``, ``recipient_email``, ``recipient_name``,
+``delivery_status`` ("bounced", "blocked" or "complained") and ``reason`` (a reason key,
+never provider text). Fix the address with ``TurboSign.change_recipient_email``.
+"""
+
 
 WebhookEvent = Literal[
     "signature.document.sent",
@@ -69,8 +77,9 @@ WebhookEvent = Literal[
     "signature.document.completed",
     "signature.document.finalization_failed",
     "signature.document.voided",
+    "signature.recipient.email_bounced",
 ]
-"""The 7 events the backend dispatches today (type hint only, not a runtime check)."""
+"""The 8 events the backend dispatches today (type hint only, not a runtime check)."""
 
 
 WEBHOOK_EVENTS: Tuple[str, ...] = (
@@ -81,9 +90,10 @@ WEBHOOK_EVENTS: Tuple[str, ...] = (
     WEBHOOK_EVENT_COMPLETED,
     WEBHOOK_EVENT_FINALIZATION_FAILED,
     WEBHOOK_EVENT_VOIDED,
+    WEBHOOK_EVENT_EMAIL_BOUNCED,
 )
 """
-All 7 TurboSign webhook events, in lifecycle order.
+All 8 TurboSign webhook events, in lifecycle order.
 
 Every signature fires ``recipient_signed`` first, then exactly one of
 ``completed`` / ``finalization_failed`` (that was the final signature) or

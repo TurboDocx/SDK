@@ -406,7 +406,7 @@ final class TurboWebhooksTest extends TestCase
     /**
      * Drift guard: if the backend adds an event, WebhookEvent must grow with it.
      */
-    public function testWebhookEventAllReturnsExactlyTheSevenWireStrings(): void
+    public function testWebhookEventAllReturnsExactlyTheEightWireStrings(): void
     {
         $expected = [
             'signature.document.sent',
@@ -416,10 +416,11 @@ final class TurboWebhooksTest extends TestCase
             'signature.document.completed',
             'signature.document.finalization_failed',
             'signature.document.voided',
+            'signature.recipient.email_bounced',
         ];
 
         $this->assertSame($expected, WebhookEvent::all());
-        $this->assertCount(7, WebhookEvent::cases());
+        $this->assertCount(8, WebhookEvent::cases());
         $this->assertSame($expected, WebhookEvent::values());
     }
 
@@ -435,6 +436,7 @@ final class TurboWebhooksTest extends TestCase
             WebhookEvent::FINALIZATION_FAILED->value,
         );
         $this->assertSame('signature.document.voided', WebhookEvent::VOIDED->value);
+        $this->assertSame('signature.recipient.email_bounced', WebhookEvent::EMAIL_BOUNCED->value);
     }
 
     /**

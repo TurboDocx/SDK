@@ -592,6 +592,37 @@ class TurboSignTest {
     }
 
     // ============================================
+    // ChangeRecipientEmail Test: Fix signer email revokes the old link and resends when it is their turn
+    // ============================================
+
+    @Test
+    @DisplayName("should PATCH the new address and say why nothing was resent")
+    void changeRecipientEmail() throws Exception {
+        Map<String, Object> data = new HashMap<>();
+        data.put("recipientId", "rec-1");
+        data.put("email", "dana@example.com");
+        data.put("resent", false);
+        data.put("notResentReason", "not_their_turn");
+        server.enqueue(new MockResponse()
+                .setResponseCode(200)
+                .setHeader("Content-Type", "application/json")
+                .setBody(gson.toJson(Map.of("data", data))));
+
+        ChangeRecipientEmailResponse result =
+                client.turboSign().changeRecipientEmail("doc-123", "rec-1", "dana@example.com");
+
+        assertEquals("rec-1", result.getRecipientId());
+        assertEquals("dana@example.com", result.getEmail());
+        assertFalse(result.getResent());
+        assertEquals("not_their_turn", result.getNotResentReason());
+
+        RecordedRequest recorded = server.takeRequest();
+        assertEquals("PATCH", recorded.getMethod());
+        assertEquals("/turbosign/documents/doc-123/recipients/rec-1/email", recorded.getPath());
+        assertEquals("{\"email\":\"dana@example.com\"}", recorded.getBody().readUtf8());
+    }
+
+    // ============================================
     // GetAuditTrail Test (1)
     // ============================================
 

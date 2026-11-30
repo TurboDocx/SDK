@@ -422,6 +422,23 @@ module TurboDocxSdk
         client.post("/turbosign/documents/#{document_id}/resend-email", { "recipientIds" => recipient_ids })
       end
 
+      # Fix a signer's email address on a document that is out for signing.
+      #
+      # Use it when a signer's email bounced or was blocked (+emailDelivery+ on
+      # +get_recipients+, or the +signature.recipient.email_bounced+ webhook). The old signing
+      # link stops working and the signer gets a fresh request at the new address when it is
+      # their turn. Only a signer who has not signed can be changed.
+      #
+      # @param document_id [String] ID of the document
+      # @param recipient_id [String] ID of the signer to fix
+      # @param email [String] the corrected address
+      # @return [Hash] +recipientId+, +email+, +resent+ and +notResentReason+
+      #   ("not_their_turn", "single_use_link" or "send_failed"; nil when resent)
+      def change_recipient_email(document_id, recipient_id, email)
+        client = get_client
+        client.patch("/turbosign/documents/#{document_id}/recipients/#{recipient_id}/email", { "email" => email })
+      end
+
       # Send a reminder email to a document's outstanding signers.
       #
       # This is a standalone nudge, deliberately decoupled from the automatic reminder schedule:

@@ -316,6 +316,7 @@ type DocumentStatusResponse struct {
 type ReminderResult struct {
 	RecipientID string `json:"recipientId"`
 	// Status is e.g. "sent", "skipped_wrong_order", "skipped_completed", or
+	// "skipped_undeliverable" (their email bounced or was blocked: use ChangeRecipientEmail), or
 	// "skipped_requires_single_use_url" for an external_idv or override recipient, who signs only
 	// through a single-use CreateSigningURL link and is never emailed.
 	Status string `json:"status"`
@@ -396,6 +397,30 @@ type RecipientSignatureStatus struct {
 	SignedOn     *string           `json:"signedOn"`
 	SigningOrder int               `json:"signingOrder"`
 	Delivery     RecipientDelivery `json:"delivery"`
+	// EmailDelivery is what happened to their last signing email.
+	EmailDelivery EmailDelivery `json:"emailDelivery"`
+}
+
+// EmailDelivery is a signer's email delivery summary. Raw provider text never leaves the server.
+type EmailDelivery struct {
+	// Status is nil until the first outcome comes back, then "sent", "delivered", "delayed",
+	// "bounced", "blocked", "complained" or "failed". "sent" only means TurboDocx handed it over.
+	Status *string `json:"status"`
+	// At is the ISO timestamp of that outcome.
+	At *string `json:"at"`
+	// Reason is a reason key, e.g. "address_not_found", "previously_bounced", "spam_report".
+	Reason *string `json:"reason"`
+}
+
+// ChangeRecipientEmailResponse is the result of ChangeRecipientEmail.
+type ChangeRecipientEmailResponse struct {
+	RecipientID string `json:"recipientId"`
+	// Email is the address now on the signer (trimmed, lower case).
+	Email string `json:"email"`
+	// Resent is true when a new signing request went to the new address.
+	Resent bool `json:"resent"`
+	// NotResentReason is nil when it was resent, else "not_their_turn", "single_use_link" or "send_failed".
+	NotResentReason *string `json:"notResentReason"`
 }
 
 // RecipientStatusSummary rolls the roster up by effective status so callers can answer
@@ -795,6 +820,20 @@ func (c *TurboSignClient) ResendEmail(ctx context.Context, documentID string, re
 		return nil, err
 	}
 
+	return &response, nil
+}
+
+// ChangeRecipientEmail fixes a signer's email address on a document that is out for signing,
+// typically after their signing email bounced or was blocked (see EmailDelivery, or the
+// WebhookEventEmailBounced webhook). The old signing link stops working and the signer gets a
+// fresh request at the new address when it is their turn. Only a signer who has not signed can
+// be changed.
+func (c *TurboSignClient) ChangeRecipientEmail(ctx context.Context, documentID, recipientID, email string) (*ChangeRecipientEmailResponse, error) {
+	var response ChangeRecipientEmailResponse
+	err := c.http.Patch(ctx, "/turbosign/documents/"+documentID+"/recipients/"+recipientID+"/email", map[string]string{"email": email}, &response)
+	if err != nil {
+		return nil, err
+	}
 	return &response, nil
 }
 

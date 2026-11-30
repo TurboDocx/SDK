@@ -448,9 +448,11 @@ func TestAllWebhookEvents(t *testing.T) {
 		"signature.document.completed",
 		"signature.document.finalization_failed",
 		"signature.document.voided",
+		"signature.recipient.email_bounced",
 	}
 
-	assert.Len(t, AllWebhookEvents, 7)
+	assert.Len(t, AllWebhookEvents, 8)
+	assert.Equal(t, "signature.recipient.email_bounced", WebhookEventEmailBounced.String())
 	assert.Equal(t, expected, WebhookEventStrings(AllWebhookEvents...))
 
 	// Each named constant maps to its wire string.

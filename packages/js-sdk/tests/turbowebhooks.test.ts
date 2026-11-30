@@ -684,19 +684,21 @@ describe("WEBHOOK_EVENTS", () => {
     "signature.document.completed",
     "signature.document.finalization_failed",
     "signature.document.voided",
+    "signature.recipient.email_bounced",
   ];
 
-  it("should contain exactly the 7 known wire strings, in lifecycle order", () => {
+  it("should contain exactly the 8 known wire strings, in lifecycle order", () => {
     expect([...WEBHOOK_EVENTS]).toEqual(EXPECTED);
   });
 
-  it("should expose the same 7 values on the WebhookEvents map", () => {
+  it("should expose the same 8 values on the WebhookEvents map", () => {
     expect(Object.values(WebhookEvents).sort()).toEqual([...EXPECTED].sort());
   });
 
   it("should map each named member to its wire string", () => {
     expect(WebhookEvents.SENT).toBe("signature.document.sent");
     expect(WebhookEvents.VIEWED).toBe("signature.document.viewed");
+    expect(WebhookEvents.EMAIL_BOUNCED).toBe("signature.recipient.email_bounced");
     expect(WebhookEvents.RECIPIENT_SIGNED).toBe("signature.document.recipient_signed");
     expect(WebhookEvents.SIGNED).toBe("signature.document.signed");
     expect(WebhookEvents.COMPLETED).toBe("signature.document.completed");

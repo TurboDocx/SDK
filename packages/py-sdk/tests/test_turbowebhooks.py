@@ -24,6 +24,7 @@ from turbodocx_sdk import (
     ValidationError,
     verify_webhook_signature,
     WEBHOOK_EVENTS,
+    WEBHOOK_EVENT_EMAIL_BOUNCED,
     WEBHOOK_EVENT_COMPLETED,
     WEBHOOK_EVENT_FINALIZATION_FAILED,
     WEBHOOK_EVENT_RECIPIENT_SIGNED,
@@ -689,11 +690,15 @@ class TestWebhookEventConstants:
         "signature.document.completed",
         "signature.document.finalization_failed",
         "signature.document.voided",
+        "signature.recipient.email_bounced",
     )
 
-    def test_webhook_events_contains_exactly_the_seven_wire_strings(self):
+    def test_webhook_events_contains_exactly_the_eight_wire_strings(self):
         assert WEBHOOK_EVENTS == self.EXPECTED
-        assert len(WEBHOOK_EVENTS) == 7
+        assert len(WEBHOOK_EVENTS) == 8
+
+    def test_email_bounced_constant_maps_to_its_wire_string(self):
+        assert WEBHOOK_EVENT_EMAIL_BOUNCED == "signature.recipient.email_bounced"
 
     def test_each_named_constant_maps_to_its_wire_string(self):
         assert WEBHOOK_EVENT_SENT == "signature.document.sent"

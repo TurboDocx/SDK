@@ -7,6 +7,7 @@ import { NetworkError, ValidationError } from '../utils/errors';
 import {
   VoidDocumentResponse,
   ResendEmailResponse,
+  ChangeRecipientEmailResponse,
   AuditTrailResponse,
   DocumentStatusResponse,
   DocumentRecipientsResponse,
@@ -659,6 +660,38 @@ export class TurboSign {
       '/turbosign/embedded-signing-settings'
     );
     return response.results;
+  }
+
+  /**
+   * Fix a signer's email address on a document that is out for signing
+   *
+   * Use it when a signer's email bounced or was blocked (see `emailDelivery` on
+   * `getRecipients`, or the `signature.recipient.email_bounced` webhook). The old signing
+   * link stops working and the signer gets a fresh request at the new address when it is
+   * their turn. Only a signer who has not signed can be changed.
+   *
+   * @param documentId - ID of the document
+   * @param recipientId - ID of the signer to fix
+   * @param email - The corrected address
+   * @returns Whether a new signing request went out, and why not when it did not
+   *
+   * @example
+   * ```typescript
+   * const result = await TurboSign.changeRecipientEmail(documentId, recipientId, 'dana@example.com');
+   * if (!result.resent) console.log(result.notResentReason); // e.g. 'not_their_turn'
+   * ```
+   */
+  static async changeRecipientEmail(
+    documentId: string,
+    recipientId: string,
+    email: string
+  ): Promise<ChangeRecipientEmailResponse> {
+    const client = this.getClient();
+    // HTTP client auto-unwraps {data: ...} responses
+    return client.patch<ChangeRecipientEmailResponse>(
+      `/turbosign/documents/${documentId}/recipients/${recipientId}/email`,
+      { email }
+    );
   }
 
   /**

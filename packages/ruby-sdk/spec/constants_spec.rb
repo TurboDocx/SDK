@@ -100,7 +100,7 @@ RSpec.describe "TurboDocxSdk Constants" do
   end
 
   describe "WebhookEvent" do
-    it "defines all 7 signature events" do
+    it "defines all 8 signature events" do
       expect(TurboDocxSdk::WebhookEvent::SENT).to eq("signature.document.sent")
       expect(TurboDocxSdk::WebhookEvent::VIEWED).to eq("signature.document.viewed")
       expect(TurboDocxSdk::WebhookEvent::RECIPIENT_SIGNED).to eq("signature.document.recipient_signed")
@@ -108,10 +108,11 @@ RSpec.describe "TurboDocxSdk Constants" do
       expect(TurboDocxSdk::WebhookEvent::COMPLETED).to eq("signature.document.completed")
       expect(TurboDocxSdk::WebhookEvent::FINALIZATION_FAILED).to eq("signature.document.finalization_failed")
       expect(TurboDocxSdk::WebhookEvent::VOIDED).to eq("signature.document.voided")
+      expect(TurboDocxSdk::WebhookEvent::EMAIL_BOUNCED).to eq("signature.recipient.email_bounced")
     end
 
     # Drift guard: if the backend adds an event, ALL must grow with it.
-    it "exposes exactly the 7 wire strings via ALL, in lifecycle order, frozen" do
+    it "exposes exactly the 8 wire strings via ALL, in lifecycle order, frozen" do
       expect(TurboDocxSdk::WebhookEvent::ALL).to eq(
         [
           "signature.document.sent",
@@ -121,10 +122,11 @@ RSpec.describe "TurboDocxSdk Constants" do
           "signature.document.completed",
           "signature.document.finalization_failed",
           "signature.document.voided",
+          "signature.recipient.email_bounced",
         ]
       )
-      expect(TurboDocxSdk::WebhookEvent::ALL.size).to eq(7)
-      expect(TurboDocxSdk::WebhookEvent::ALL.uniq.size).to eq(7)
+      expect(TurboDocxSdk::WebhookEvent::ALL.size).to eq(8)
+      expect(TurboDocxSdk::WebhookEvent::ALL.uniq.size).to eq(8)
       expect(TurboDocxSdk::WebhookEvent::ALL).to be_frozen
     end
   end

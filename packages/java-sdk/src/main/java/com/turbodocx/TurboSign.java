@@ -246,6 +246,31 @@ public final class TurboSign {
     }
 
     /**
+     * Fix a signer's email address on a document that is out for signing.
+     *
+     * <p>Use it when a signer's email bounced or was blocked (the emailDelivery on getRecipients, or the
+     * {@link WebhookEvent#EMAIL_BOUNCED} webhook). The old signing link stops working and the signer gets a
+     * fresh request at the new address when it is their turn. Only a signer who has not signed can be
+     * changed.</p>
+     *
+     * @param documentId  ID of the document
+     * @param recipientId ID of the signer to fix
+     * @param email       the corrected address
+     * @return whether a new signing request went out, and why not when it did not
+     */
+    public ChangeRecipientEmailResponse changeRecipientEmail(String documentId, String recipientId, String email)
+            throws IOException {
+        Map<String, String> body = new HashMap<>();
+        body.put("email", email);
+
+        return httpClient.patch(
+                "/turbosign/documents/" + documentId + "/recipients/" + recipientId + "/email",
+                body,
+                ChangeRecipientEmailResponse.class
+        );
+    }
+
+    /**
      * Get the audit trail for a document
      */
     public AuditTrailResponse getAuditTrail(String documentId) throws IOException {

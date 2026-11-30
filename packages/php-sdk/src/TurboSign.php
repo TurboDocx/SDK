@@ -28,6 +28,7 @@ use TurboDocx\Types\Responses\DocumentStatusResponse;
 use TurboDocx\Types\Responses\EmbeddedSignatureRecipientResult;
 use TurboDocx\Types\Responses\EmbeddedSigningSettings;
 use TurboDocx\Types\Responses\ResendEmailResponse;
+use TurboDocx\Types\Responses\ChangeRecipientEmailResponse;
 use TurboDocx\Types\Responses\SendSignatureResponse;
 use TurboDocx\Types\Responses\TemplateSignatureSetup;
 use TurboDocx\Types\Responses\VoidDocumentResponse;
@@ -919,6 +920,40 @@ final class TurboSign
             ['recipientIds' => $recipientIds]
         );
         return ResendEmailResponse::fromArray($response);
+    }
+
+    /**
+     * Fix a signer's email address on a document that is out for signing
+     *
+     * Use it when a signer's email bounced or was blocked (the emailDelivery on
+     * getRecipients(), or the signature.recipient.email_bounced webhook). The old signing link
+     * stops working and the signer gets a fresh request at the new address when it is their
+     * turn. Only a signer who has not signed can be changed.
+     *
+     * @param string $documentId ID of the document
+     * @param string $recipientId ID of the signer to fix
+     * @param string $email The corrected address
+     * @return ChangeRecipientEmailResponse
+     *
+     * @example
+     * ```php
+     * $result = TurboSign::changeRecipientEmail($documentId, $recipientId, 'dana@example.com');
+     * if (!$result->resent) {
+     *     echo $result->notResentReason; // e.g. "not_their_turn"
+     * }
+     * ```
+     */
+    public static function changeRecipientEmail(
+        string $documentId,
+        string $recipientId,
+        string $email
+    ): ChangeRecipientEmailResponse {
+        $client = self::getClient();
+        $response = $client->patch(
+            "/turbosign/documents/{$documentId}/recipients/{$recipientId}/email",
+            ['email' => $email]
+        );
+        return ChangeRecipientEmailResponse::fromArray($response);
     }
 
     /**

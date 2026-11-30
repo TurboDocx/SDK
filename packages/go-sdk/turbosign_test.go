@@ -752,6 +752,44 @@ func TestTurboSignClient_ResendEmail(t *testing.T) {
 	assert.Equal(t, 2, result.RecipientCount)
 }
 
+// Fix signer email: the old link is revoked and a fresh request goes out when it is their turn.
+func TestTurboSignClient_ChangeRecipientEmail(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		assert.Equal(t, "/turbosign/documents/doc-123/recipients/rec-1/email", r.URL.Path)
+		assert.Equal(t, "PATCH", r.Method)
+		var body map[string]string
+		require.NoError(t, json.NewDecoder(r.Body).Decode(&body))
+		assert.Equal(t, "dana@example.com", body["email"])
+
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"data": map[string]interface{}{
+				"recipientId":     "rec-1",
+				"email":           "dana@example.com",
+				"resent":          false,
+				"notResentReason": "not_their_turn",
+			},
+		})
+	}))
+	defer server.Close()
+
+	client, _ := NewClientWithConfig(ClientConfig{
+		APIKey:      "test-api-key",
+		OrgID:       "test-org-id",
+		BaseURL:     server.URL,
+		SenderEmail: "test@example.com",
+	})
+
+	result, err := client.TurboSign.ChangeRecipientEmail(context.Background(), "doc-123", "rec-1", "dana@example.com")
+
+	require.NoError(t, err)
+	assert.Equal(t, "rec-1", result.RecipientID)
+	assert.Equal(t, "dana@example.com", result.Email)
+	assert.False(t, result.Resent)
+	require.NotNil(t, result.NotResentReason)
+	assert.Equal(t, "not_their_turn", *result.NotResentReason)
+}
+
 func TestTurboSignClient_GetAuditTrail(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		assert.Equal(t, "/turbosign/documents/doc-123/audit-trail", r.URL.Path)

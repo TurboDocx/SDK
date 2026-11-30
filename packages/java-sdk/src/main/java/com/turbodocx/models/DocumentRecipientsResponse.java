@@ -140,6 +140,9 @@ public class DocumentRecipientsResponse {
         @SerializedName("delivery")
         private RecipientDelivery delivery;
 
+        @SerializedName("emailDelivery")
+        private EmailDelivery emailDelivery;
+
         public String getId() {
             return id;
         }
@@ -179,6 +182,43 @@ public class DocumentRecipientsResponse {
         /** Email history for this recipient. */
         public RecipientDelivery getDelivery() {
             return delivery;
+        }
+
+        /** What happened to their last signing email (bounced, delivered, ...). */
+        public EmailDelivery getEmailDelivery() {
+            return emailDelivery;
+        }
+    }
+
+    /**
+     * A signer's email delivery summary. Raw provider text never leaves the server.
+     */
+    public static class EmailDelivery {
+        @SerializedName("status")
+        private String status;
+
+        @SerializedName("at")
+        private String at;
+
+        @SerializedName("reason")
+        private String reason;
+
+        /**
+         * Null until an outcome comes back, then "sent", "delivered", "delayed", "bounced", "blocked",
+         * "complained" or "failed". "sent" only means TurboDocx handed it over.
+         */
+        public String getStatus() {
+            return status;
+        }
+
+        /** ISO timestamp of that outcome. */
+        public String getAt() {
+            return at;
+        }
+
+        /** A reason key, e.g. "address_not_found", "previously_bounced", "spam_report". */
+        public String getReason() {
+            return reason;
         }
     }
 

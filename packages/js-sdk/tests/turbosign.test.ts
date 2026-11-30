@@ -829,6 +829,43 @@ describe("TurboSign Module", () => {
     });
   });
 
+  describe("changeRecipientEmail", () => {
+    // Fix signer email: the old signing link is revoked and a fresh request goes out when it is their turn.
+    it("PATCHes the new address and returns whether a new request went out", async () => {
+      const mockResponse = {
+        recipientId: "rec-1",
+        email: "dana@example.com",
+        resent: true,
+        notResentReason: null,
+      };
+      MockedHttpClient.prototype.patch = jest.fn().mockResolvedValue(mockResponse);
+      TurboSign.configure({ apiKey: "test-key" });
+
+      const result = await TurboSign.changeRecipientEmail("doc-123", "rec-1", "dana@example.com");
+
+      expect(result).toEqual(mockResponse);
+      expect(MockedHttpClient.prototype.patch).toHaveBeenCalledWith(
+        "/turbosign/documents/doc-123/recipients/rec-1/email",
+        { email: "dana@example.com" }
+      );
+    });
+
+    it("reports why nothing was resent when it is not the signer's turn yet", async () => {
+      MockedHttpClient.prototype.patch = jest.fn().mockResolvedValue({
+        recipientId: "rec-2",
+        email: "lee@example.com",
+        resent: false,
+        notResentReason: "not_their_turn",
+      });
+      TurboSign.configure({ apiKey: "test-key" });
+
+      const result = await TurboSign.changeRecipientEmail("doc-123", "rec-2", "lee@example.com");
+
+      expect(result.resent).toBe(false);
+      expect(result.notResentReason).toBe("not_their_turn");
+    });
+  });
+
   describe("resend", () => {
     it("should resend email to specific recipients", async () => {
       // HTTP client auto-unwraps {data: ...} responses

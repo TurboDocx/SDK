@@ -133,7 +133,13 @@ module TurboDocxSdk
     # The document is voided or cancelled.
     VOIDED = "signature.document.voided"
 
-    # All 7 events, in lifecycle order. Pass straight to
+    # A signer's signing email bounced, was blocked, or was reported as spam, so they never
+    # got it. +data+ carries document_id, title, recipient_id, recipient_email, recipient_name,
+    # delivery_status ("bounced", "blocked" or "complained") and reason (a reason key, never
+    # provider text). Fix the address with +TurboSign.change_recipient_email+.
+    EMAIL_BOUNCED = "signature.recipient.email_bounced"
+
+    # All 8 events, in lifecycle order. Pass straight to
     # +create_webhook(events: WebhookEvent::ALL)+ to subscribe to everything.
     ALL = [
       SENT,
@@ -143,6 +149,7 @@ module TurboDocxSdk
       COMPLETED,
       FINALIZATION_FAILED,
       VOIDED,
+      EMAIL_BOUNCED,
     ].freeze
   end
 

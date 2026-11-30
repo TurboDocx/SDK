@@ -62,10 +62,31 @@ export const WebhookEvents = {
 
   /** The document is voided or cancelled. */
   VOIDED: 'signature.document.voided',
+
+  /**
+   * A signer's signing email bounced, was blocked, or was reported as spam, so they
+   * never got it. Payload: {@link RecipientEmailBouncedEventData}. Fix the address with
+   * `TurboSign.changeRecipientEmail`; a resend to the same address fails again.
+   */
+  EMAIL_BOUNCED: 'signature.recipient.email_bounced',
 } as const;
 
+/** The `data` of a `signature.recipient.email_bounced` event. */
+export interface RecipientEmailBouncedEventData {
+  document_id: string;
+  /** The document's name. */
+  title: string;
+  recipient_id: string;
+  recipient_email: string;
+  recipient_name: string;
+  /** What happened to the signing email. */
+  delivery_status: 'bounced' | 'blocked' | 'complained';
+  /** A reason key, e.g. `address_not_found`, `previously_bounced`, `spam_report`; never provider text. */
+  reason: string | null;
+}
+
 /**
- * All 7 TurboSign webhook events, in lifecycle order.
+ * All 8 TurboSign webhook events, in lifecycle order.
  *
  * Every signature fires `recipient_signed` first, then exactly one of
  * `completed` / `finalization_failed` (that was the final signature) or
@@ -79,15 +100,16 @@ export const WEBHOOK_EVENTS = [
   WebhookEvents.COMPLETED,
   WebhookEvents.FINALIZATION_FAILED,
   WebhookEvents.VOIDED,
+  WebhookEvents.EMAIL_BOUNCED,
 ] as const;
 
-/** The closed union of the 7 events the backend dispatches today. */
+/** The closed union of the 8 events the backend dispatches today. */
 export type KnownWebhookEvent = (typeof WEBHOOK_EVENTS)[number];
 
 /**
  * A webhook event type.
  *
- * Autocompletes to the 7 {@link KnownWebhookEvent} values while still accepting
+ * Autocompletes to the 8 {@link KnownWebhookEvent} values while still accepting
  * any string — the backend can add new events without an SDK release, and code
  * that already passes a raw string keeps compiling.
  */
