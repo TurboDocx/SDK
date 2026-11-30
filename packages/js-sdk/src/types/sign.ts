@@ -235,6 +235,40 @@ export interface RecipientDelivery {
   lastWarningAt: string | null;
 }
 
+/** What happened to a signer's last signing email. `sent` only means TurboDocx handed it over. */
+export type EmailDeliveryStatus =
+  | 'sent'
+  | 'delivered'
+  | 'delayed'
+  | 'bounced'
+  | 'blocked'
+  | 'complained'
+  | 'failed';
+
+/** A signer's email delivery summary. Raw provider text never leaves the server. */
+export interface EmailDelivery {
+  /** null until the first outcome comes back. */
+  status: EmailDeliveryStatus | null;
+  /** ISO timestamp of that outcome. */
+  at: string | null;
+  /** A reason key, e.g. `address_not_found`, `mailbox_unavailable`, `previously_bounced`, `spam_report`. */
+  reason: string | null;
+}
+
+/** Why `changeRecipientEmail` did not send a new signing request. */
+export type NotResentReason = 'not_their_turn' | 'single_use_link' | 'send_failed';
+
+/** Result of `TurboSign.changeRecipientEmail`. */
+export interface ChangeRecipientEmailResponse {
+  recipientId: string;
+  /** The address now on the signer (trimmed, lower case). */
+  email: string;
+  /** True when a new signing request went to the new address. */
+  resent: boolean;
+  /** Why nothing was resent; null when it was. */
+  notResentReason: NotResentReason | null;
+}
+
 /** Where a single recipient is in the signing process. */
 export interface RecipientSignatureStatus {
   id: string;
@@ -252,6 +286,8 @@ export interface RecipientSignatureStatus {
   signedOn: string | null;
   signingOrder: number;
   delivery: RecipientDelivery;
+  /** What happened to their last signing email (bounced, delivered, ...). */
+  emailDelivery: EmailDelivery;
 }
 
 /** Roll-up of the roster by effective status, so callers can skip the loop. */

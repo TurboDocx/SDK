@@ -736,6 +736,36 @@ RSpec.describe TurboDocxSdk::TurboSign do
   # resend
   # ============================================
 
+  # Fix signer email: the old signing link is revoked and a fresh request goes out when it is their turn.
+  describe ".change_recipient_email" do
+    before do
+      described_class.configure(
+        api_key: "test-key",
+        org_id: "org-1",
+        sender_email: "test@company.com"
+      )
+    end
+
+    it "patches the new address and returns whether a new request went out" do
+      mock_response = {
+        "recipientId" => "rec-1",
+        "email" => "dana@example.com",
+        "resent" => false,
+        "notResentReason" => "not_their_turn"
+      }
+      allow(mock_client).to receive(:patch).and_return(mock_response)
+
+      result = described_class.change_recipient_email("doc-123", "rec-1", "dana@example.com")
+
+      expect(result["resent"]).to eq(false)
+      expect(result["notResentReason"]).to eq("not_their_turn")
+      expect(mock_client).to have_received(:patch).with(
+        "/turbosign/documents/doc-123/recipients/rec-1/email",
+        { "email" => "dana@example.com" }
+      )
+    end
+  end
+
   describe ".resend_email" do
     before do
       described_class.configure(

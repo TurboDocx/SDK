@@ -660,6 +660,51 @@ class TestVoid:
             )
 
 
+class TestChangeRecipientEmail:
+    """Fix signer email: the old link is revoked and a fresh request goes out when it is their turn"""
+
+    @pytest.fixture(autouse=True)
+    def setup(self):
+        TurboSign._client = None
+
+    @pytest.mark.asyncio
+    async def test_patches_the_new_address_and_returns_whether_it_was_resent(self):
+        mock_response = {
+            "recipientId": "rec-1",
+            "email": "dana@example.com",
+            "resent": True,
+            "notResentReason": None,
+        }
+        with patch.object(TurboSign, '_get_client') as mock_get_client:
+            mock_client = MagicMock()
+            mock_client.patch = AsyncMock(return_value=mock_response)
+            mock_get_client.return_value = mock_client
+
+            TurboSign.configure(api_key="test-key", org_id="test-org", sender_email="test@example.com")
+            result = await TurboSign.change_recipient_email("doc-123", "rec-1", "dana@example.com")
+
+            assert result == mock_response
+            mock_client.patch.assert_called_once_with(
+                "/turbosign/documents/doc-123/recipients/rec-1/email",
+                data={"email": "dana@example.com"}
+            )
+
+    @pytest.mark.asyncio
+    async def test_reports_why_nothing_was_resent(self):
+        with patch.object(TurboSign, '_get_client') as mock_get_client:
+            mock_client = MagicMock()
+            mock_client.patch = AsyncMock(return_value={
+                "recipientId": "rec-2", "email": "lee@example.com", "resent": False, "notResentReason": "not_their_turn",
+            })
+            mock_get_client.return_value = mock_client
+
+            TurboSign.configure(api_key="test-key", org_id="test-org", sender_email="test@example.com")
+            result = await TurboSign.change_recipient_email("doc-123", "rec-2", "lee@example.com")
+
+            assert result["resent"] is False
+            assert result["notResentReason"] == "not_their_turn"
+
+
 class TestResend:
     """Test resend operation"""
 

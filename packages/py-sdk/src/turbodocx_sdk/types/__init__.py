@@ -111,6 +111,7 @@ from .webhooks import (
     WEBHOOK_EVENT_COMPLETED,
     WEBHOOK_EVENT_FINALIZATION_FAILED,
     WEBHOOK_EVENT_VOIDED,
+    WEBHOOK_EVENT_EMAIL_BOUNCED,
 )
 
 __all__ = [
@@ -124,6 +125,7 @@ __all__ = [
     "WEBHOOK_EVENT_COMPLETED",
     "WEBHOOK_EVENT_FINALIZATION_FAILED",
     "WEBHOOK_EVENT_VOIDED",
+    "WEBHOOK_EVENT_EMAIL_BOUNCED",
     # Shared
     "QuoteStatus",
     "BillingFrequency",

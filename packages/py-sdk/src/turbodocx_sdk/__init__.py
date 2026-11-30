@@ -25,6 +25,7 @@ from .types.webhooks import (
     WEBHOOK_EVENT_COMPLETED,
     WEBHOOK_EVENT_FINALIZATION_FAILED,
     WEBHOOK_EVENT_VOIDED,
+    WEBHOOK_EVENT_EMAIL_BOUNCED,
 )
 from .modules.quote import TurboQuote
 from .modules.partner import (
@@ -125,6 +126,7 @@ __all__ = [
     "WEBHOOK_EVENT_COMPLETED",
     "WEBHOOK_EVENT_FINALIZATION_FAILED",
     "WEBHOOK_EVENT_VOIDED",
+    "WEBHOOK_EVENT_EMAIL_BOUNCED",
     # Scope constants
     "SCOPE_ORG_CREATE",
     "SCOPE_ORG_READ",

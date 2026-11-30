@@ -83,7 +83,16 @@ public enum WebhookEvent {
 
     /** The document is voided or cancelled. */
     @SerializedName("signature.document.voided")
-    VOIDED("signature.document.voided");
+    VOIDED("signature.document.voided"),
+
+    /**
+     * A signer's signing email bounced, was blocked, or was reported as spam, so they never got it.
+     * {@code data} carries document_id, title, recipient_id, recipient_email, recipient_name,
+     * delivery_status ("bounced", "blocked" or "complained") and reason (a reason key, never provider
+     * text). Fix the address with {@link TurboSign#changeRecipientEmail}.
+     */
+    @SerializedName("signature.recipient.email_bounced")
+    EMAIL_BOUNCED("signature.recipient.email_bounced");
 
     private final String value;
 
@@ -102,7 +111,7 @@ public enum WebhookEvent {
     }
 
     /**
-     * All 7 event wire strings, in lifecycle order. Pass straight to
+     * All 8 event wire strings, in lifecycle order. Pass straight to
      * {@code createWebhook(urls, WebhookEvent.allValues())} to subscribe to
      * everything.
      */

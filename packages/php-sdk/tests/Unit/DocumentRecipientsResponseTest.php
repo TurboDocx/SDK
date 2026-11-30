@@ -40,6 +40,11 @@ final class DocumentRecipientsResponseTest extends TestCase
                     'effectiveStatus' => 'completed',
                     'signedOn' => '2026-02-01T10:00:00.000Z',
                     'signingOrder' => 1,
+                    'emailDelivery' => [
+                        'status' => 'bounced',
+                        'at' => '2026-01-02T09:01:00.000Z',
+                        'reason' => 'address_not_found',
+                    ],
                     'delivery' => [
                         'firstSentOn' => '2026-01-02T09:00:00.000Z',
                         'lastSentOn' => '2026-01-09T09:00:00.000Z',
@@ -75,6 +80,18 @@ final class DocumentRecipientsResponseTest extends TestCase
                 'voided' => 0, 'expired' => 0, 'waitingOn' => 1,
             ],
         ];
+    }
+
+    /** What happened to the last signing email; a payload without it reads as no outcome yet. */
+    public function testMapsEachRecipientsEmailDeliverySummary(): void
+    {
+        $result = DocumentRecipientsResponse::fromArray($this->wirePayload());
+
+        $bounced = $result->recipients[0]->emailDelivery;
+        $this->assertSame('bounced', $bounced->status);
+        $this->assertSame('2026-01-02T09:01:00.000Z', $bounced->at);
+        $this->assertSame('address_not_found', $bounced->reason);
+        $this->assertNull($result->recipients[1]->emailDelivery->status);
     }
 
     public function testMapsEachRecipientsEmailHistory(): void

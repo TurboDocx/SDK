@@ -404,7 +404,7 @@ class TurboWebhooksTest {
 
     /** Drift guard: if the backend adds an event, WebhookEvent must grow with it. */
     @Test
-    void webhookEventAllValuesReturnsExactlyTheSevenWireStrings() {
+    void webhookEventAllValuesReturnsExactlyTheEightWireStrings() {
         List<String> expected = List.of(
                 "signature.document.sent",
                 "signature.document.viewed",
@@ -412,10 +412,12 @@ class TurboWebhooksTest {
                 "signature.document.signed",
                 "signature.document.completed",
                 "signature.document.finalization_failed",
-                "signature.document.voided");
+                "signature.document.voided",
+                "signature.recipient.email_bounced");
 
         assertEquals(expected, WebhookEvent.allValues());
-        assertEquals(7, WebhookEvent.values().length);
+        assertEquals(8, WebhookEvent.values().length);
+        assertEquals("signature.recipient.email_bounced", WebhookEvent.EMAIL_BOUNCED.getValue());
     }
 
     @Test

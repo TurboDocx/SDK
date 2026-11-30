@@ -51,9 +51,16 @@ const (
 
 	// WebhookEventVoided fires when the document is voided or cancelled.
 	WebhookEventVoided WebhookEvent = "signature.document.voided"
+
+	// WebhookEventEmailBounced fires when a signer's signing email bounced, was blocked or
+	// was reported as spam, so they never got it. Its data carries document_id, title,
+	// recipient_id, recipient_email, recipient_name, delivery_status ("bounced", "blocked"
+	// or "complained") and reason (a reason key, never provider text). Fix the address with
+	// TurboSign.ChangeRecipientEmail.
+	WebhookEventEmailBounced WebhookEvent = "signature.recipient.email_bounced"
 )
 
-// AllWebhookEvents holds all 7 TurboSign webhook events, in lifecycle order.
+// AllWebhookEvents holds all 8 TurboSign webhook events, in lifecycle order.
 //
 // Every signature fires recipient_signed first, then exactly one of
 // completed / finalization_failed (that was the final signature) or signed
@@ -66,6 +73,7 @@ var AllWebhookEvents = []WebhookEvent{
 	WebhookEventCompleted,
 	WebhookEventFinalizationFailed,
 	WebhookEventVoided,
+	WebhookEventEmailBounced,
 }
 
 // String returns the event's wire string.

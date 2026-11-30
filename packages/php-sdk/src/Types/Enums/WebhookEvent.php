@@ -60,7 +60,15 @@ enum WebhookEvent: string
     case VOIDED = 'signature.document.voided';
 
     /**
-     * All 7 event wire strings, in lifecycle order. Pass straight to
+     * A signer's signing email bounced, was blocked, or was reported as spam, so they never
+     * got it. `data` carries document_id, title, recipient_id, recipient_email,
+     * recipient_name, delivery_status ("bounced", "blocked" or "complained") and reason (a
+     * reason key, never provider text). Fix the address with TurboSign::changeRecipientEmail().
+     */
+    case EMAIL_BOUNCED = 'signature.recipient.email_bounced';
+
+    /**
+     * All 8 event wire strings, in lifecycle order. Pass straight to
      * `createWebhook(events: WebhookEvent::all())` to subscribe to everything.
      *
      * @return array<int, string>
