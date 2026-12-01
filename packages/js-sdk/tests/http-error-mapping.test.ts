@@ -313,3 +313,63 @@ describe('HttpClient error mapping', () => {
     });
   });
 });
+
+// Pay-as-you-go: a refusal past the plan's limit or the spend cap. A 402 has no class of its own, so callers branch on
+// statusCode and the server's code, which must both survive.
+describe('HttpClient plan limit and pay-as-you-go refusals', () => {
+  afterEach(() => {
+    global.fetch = ORIGINAL_FETCH;
+    jest.restoreAllMocks();
+  });
+
+  it('keeps SpendCapReached and its 402 on a base TurboDocxError', async () => {
+    mockFetchResponse(402, {
+      message:
+        'This organization reached its monthly spend cap for pay-as-you-go documents. An admin can raise it in Billing and usage.',
+      type: 'SpendCapReached',
+      code: 'SpendCapReached',
+      data: { capCents: 10000, projectedCents: 10030 },
+    });
+
+    const error = await makeClient()
+      .get('/api/test')
+      .catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(TurboDocxError);
+    expect(error).not.toBeInstanceOf(ValidationError);
+    expect((error as TurboDocxError).statusCode).toBe(402);
+    expect((error as TurboDocxError).code).toBe('SpendCapReached');
+    expect((error as TurboDocxError).message).toContain('monthly spend cap');
+  });
+
+  it('reads an API-key cap refusal code from `type`', async () => {
+    mockFetchResponse(402, {
+      message: 'This API key has reached its monthly limit of 60 signatures.',
+      type: 'SignatureLimitExceeded',
+      limitType: 'api_key',
+      data: { limitType: 'api_key', cap: 60, used: 60 },
+    });
+
+    const error = (await makeClient()
+      .get('/api/test')
+      .catch((e: unknown) => e)) as TurboDocxError;
+
+    expect(error.statusCode).toBe(402);
+    expect(error.code).toBe('SignatureLimitExceeded');
+  });
+
+  it('raises a plan limit on generated documents as a ValidationError with its code', async () => {
+    mockFetchResponse(400, {
+      message: 'You have approached the limit of Deliverables for your plan.',
+      type: 'InsufficientnumGeneratedDeliverables',
+      data: { explanation: 'Please upgrade your subscription to add additional Deliverables.', context: '' },
+    });
+
+    const error = (await makeClient()
+      .get('/api/test')
+      .catch((e: unknown) => e)) as TurboDocxError;
+
+    expect(error).toBeInstanceOf(ValidationError);
+    expect(error.code).toBe('InsufficientnumGeneratedDeliverables');
+  });
+});
