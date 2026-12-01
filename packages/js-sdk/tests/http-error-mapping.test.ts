@@ -318,7 +318,7 @@ describe('HttpClient error mapping', () => {
 // statusCode and the server's code, which must both survive.
 describe('HttpClient plan limit and pay-as-you-go refusals', () => {
   afterEach(() => {
-    global.fetch = ORIGINAL_FETCH;
+    globalThis.fetch = ORIGINAL_FETCH;
     jest.restoreAllMocks();
   });
 
@@ -333,7 +333,7 @@ describe('HttpClient plan limit and pay-as-you-go refusals', () => {
 
     const error = await makeClient()
       .get('/api/test')
-      .catch((e: unknown) => e);
+      .catch((error_: unknown) => error_);
 
     expect(error).toBeInstanceOf(TurboDocxError);
     expect(error).not.toBeInstanceOf(ValidationError);
@@ -352,7 +352,7 @@ describe('HttpClient plan limit and pay-as-you-go refusals', () => {
 
     const error = (await makeClient()
       .get('/api/test')
-      .catch((e: unknown) => e)) as TurboDocxError;
+      .catch((error_: unknown) => error_)) as TurboDocxError;
 
     expect(error.statusCode).toBe(402);
     expect(error.code).toBe('SignatureLimitExceeded');
@@ -367,7 +367,7 @@ describe('HttpClient plan limit and pay-as-you-go refusals', () => {
 
     const error = (await makeClient()
       .get('/api/test')
-      .catch((e: unknown) => e)) as TurboDocxError;
+      .catch((error_: unknown) => error_)) as TurboDocxError;
 
     expect(error).toBeInstanceOf(ValidationError);
     expect(error.code).toBe('InsufficientnumGeneratedDeliverables');
