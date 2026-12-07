@@ -884,7 +884,7 @@ No `SenderEmail` on the client — but sending a quote *does* create a signature
 | Group | Methods |
 |---|---|
 | **Quotes** | `ListQuotes`, `CreateQuote`, `GetQuote`, `UpdateQuote`, `DeleteQuote`, `DuplicateQuote`, `DownloadQuotePdf`, `GetQuoteSummary`, `ListQuoteCreators`, `GetNextQuoteNumber` |
-| **Quote status** | `SendQuote`, `SendQuoteWithDeliverable`, `DeclineQuote`, `VoidQuote`, `HandleExpiredQuote` (void/decline an expired quote and reissue it) |
+| **Quote status** | `SendQuote`, `SendQuoteWithDeliverable`, `DeclineQuote`, `VoidQuote`, `AcceptQuote` (mark a signed quote as accepted), `HandleExpiredQuote` (void/decline an expired quote and reissue it) |
 | **Price book application** | `ApplyPriceBook`, `RemovePriceBook` |
 | **Line items** | `ListLineItems`, `AddLineItems`, `AddBundleLineItems`, `UpdateLineItem`, `RemoveLineItem`, `GetQuoteLineItemImages`, `GetLineItemImages`, `AddLineItemImages`, `ReorderLineItemImages`, `RemoveLineItemImage` |
 | **Products** | `ListProducts`, `CreateProduct`, `GetProduct`, `UpdateProduct`, `DeleteProduct`, `DuplicateProduct`, `GetProductPrimaryImages`, `GetProductQuoteImages` |

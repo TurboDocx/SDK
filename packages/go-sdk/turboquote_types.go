@@ -232,6 +232,19 @@ type Quote struct {
 	// IsExpired is set by ListQuotes: a draft or sent quote past its Valid until day (UTC), or
 	// whose signature expired. The same rule as the "expired" status filter.
 	IsExpired *bool `json:"isExpired,omitempty"`
+	// SignatureStatus is the status of the active signature request ("completed", "expired",
+	// "finalizing", ...); nil when the quote has none. Set by ListQuotes and GetQuote.
+	SignatureStatus *string `json:"signatureStatus,omitempty"`
+	// SignatureExpiresAt is set by GetQuote: when the signing link stops working (ISO); nil when it never expires.
+	SignatureExpiresAt *string `json:"signatureExpiresAt,omitempty"`
+	// SignatureCompletedAt is set by GetQuote: when the last signer signed (ISO); nil until completed.
+	SignatureCompletedAt *string `json:"signatureCompletedAt,omitempty"`
+	// AcceptedAt is when the quote was accepted (ISO); for a signature this is the signing time.
+	AcceptedAt *string `json:"acceptedAt,omitempty"`
+	// AcceptedAfterExpiry is true when the customer signed after the quote's Valid until date.
+	AcceptedAfterExpiry *bool `json:"acceptedAfterExpiry,omitempty"`
+	// AcceptedBy is the user id who marked the quote accepted with AcceptQuote; nil when the signature accepted it.
+	AcceptedBy *string `json:"acceptedBy,omitempty"`
 }
 
 // ============================================

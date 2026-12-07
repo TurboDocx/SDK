@@ -113,6 +113,30 @@ public class TurboDocxException extends RuntimeException {
     }
 
     /**
+     * Thrown by {@code TurboQuote#acceptQuote} when the quote is already accepted
+     * (HTTP 409, QUOTE_ALREADY_ACCEPTED).
+     */
+    public static class QuoteAlreadyAcceptedException extends ConflictException {
+        public static final String CODE = "QUOTE_ALREADY_ACCEPTED";
+
+        public QuoteAlreadyAcceptedException(String message) {
+            super(message, CODE);
+        }
+    }
+
+    /**
+     * Thrown by {@code TurboQuote#acceptQuote} when the quote's signature is not complete
+     * (HTTP 400, QUOTE_NOT_SIGNED).
+     */
+    public static class QuoteNotSignedException extends ValidationException {
+        public static final String CODE = "QUOTE_NOT_SIGNED";
+
+        public QuoteNotSignedException(String message) {
+            super(message, CODE);
+        }
+    }
+
+    /**
      * Exception thrown when rate limit is exceeded (HTTP 429)
      */
     public static class RateLimitException extends TurboDocxException {

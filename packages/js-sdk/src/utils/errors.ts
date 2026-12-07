@@ -62,6 +62,22 @@ export class ConflictError extends TurboDocxError {
   }
 }
 
+/** `acceptQuote`: the quote is already accepted (409, code `QUOTE_ALREADY_ACCEPTED`). */
+export class QuoteAlreadyAcceptedError extends ConflictError {
+  constructor(message: string = 'This quote is already accepted.') {
+    super(message, 'QUOTE_ALREADY_ACCEPTED');
+    this.name = 'QuoteAlreadyAcceptedError';
+  }
+}
+
+/** `acceptQuote`: the quote's signature is not complete yet (400, code `QUOTE_NOT_SIGNED`). */
+export class QuoteNotSignedError extends ValidationError {
+  constructor(message: string = "This quote can't be marked as accepted until its signature is complete.") {
+    super(message, 'QUOTE_NOT_SIGNED');
+    this.name = 'QuoteNotSignedError';
+  }
+}
+
 export class RateLimitError extends TurboDocxError {
   constructor(message: string = 'Rate limit exceeded', code: string = 'RATE_LIMIT_EXCEEDED') {
     super(message, 429, code);

@@ -154,6 +154,24 @@ type ConflictError struct {
 	TurboDocxError
 }
 
+// QuoteAlreadyAcceptedError is returned by AcceptQuote when the quote is already
+// accepted (HTTP 409, QUOTE_ALREADY_ACCEPTED). errors.As also matches *ConflictError.
+type QuoteAlreadyAcceptedError struct {
+	ConflictError
+}
+
+// Unwrap lets errors.As match the underlying *ConflictError.
+func (e *QuoteAlreadyAcceptedError) Unwrap() error { return &e.ConflictError }
+
+// QuoteNotSignedError is returned by AcceptQuote when the quote's signature is not
+// complete (HTTP 400, QUOTE_NOT_SIGNED). errors.As also matches *ValidationError.
+type QuoteNotSignedError struct {
+	ValidationError
+}
+
+// Unwrap lets errors.As match the underlying *ValidationError.
+func (e *QuoteNotSignedError) Unwrap() error { return &e.ValidationError }
+
 // RateLimitError is raised when rate limit is exceeded (HTTP 429)
 type RateLimitError struct {
 	TurboDocxError

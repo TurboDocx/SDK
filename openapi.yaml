@@ -1190,6 +1190,45 @@ paths:
           $ref: '#/components/responses/Conflict'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /v1/quotes/{id}/accept:
+    post:
+      tags:
+      - TurboQuote
+      operationId: postV1QuotesByIdAccept
+      summary: POST /v1/quotes/{id}/accept
+      description: Mark a signed quote as accepted. Returns 409 QUOTE_ALREADY_ACCEPTED when it is already accepted and 400 QUOTE_NOT_SIGNED when its signature is not complete.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Resource identifier.
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenericRequest'
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /v1/quotes/{id}/handle-expired-sent:
     post:
       tags:

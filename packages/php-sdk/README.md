@@ -1471,6 +1471,7 @@ TURBODOCX_ORG_ID=your-org-id
 | | `sendQuoteWithDeliverable(id, SendQuoteWithDeliverableRequest)` | Send with a TurboDocx-generated document attached |
 | | `declineQuote(id, DeclineQuoteRequest)` | Mark a quote as declined |
 | | `voidQuote(id, VoidQuoteRequest)` | Void a quote |
+| | `acceptQuote(id)` | Mark a signed quote as accepted (throws `QuoteAlreadyAcceptedException` / `QuoteNotSignedException`) |
 | | `handleExpiredQuote(id, HandleExpiredQuoteRequest)` | Void or decline an expired quote and reissue it with a new `validUntil` |
 | | `applyPriceBook(quoteId, priceBookId)` | Apply a price book, repricing line items |
 | | `removePriceBook(quoteId)` | Remove the applied price book |

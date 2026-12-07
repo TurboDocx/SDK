@@ -59,6 +59,18 @@ final class Quote implements \JsonSerializable
         // listQuotes only: a draft or sent quote past its Valid until day (UTC), or whose
         // signature expired. The same rule as the "expired" status filter.
         public readonly ?bool $isExpired = null,
+        // Status of the active signature request ("completed", "expired", ...); null when none
+        public readonly ?string $signatureStatus = null,
+        // getQuote only: when the signing link stops working (ISO); null when it never expires
+        public readonly ?string $signatureExpiresAt = null,
+        // getQuote only: when the last signer signed (ISO); null until completed
+        public readonly ?string $signatureCompletedAt = null,
+        // When the quote was accepted (ISO); for a signature this is the signing time
+        public readonly ?string $acceptedAt = null,
+        // True when the customer signed after the quote's Valid until date
+        public readonly ?bool $acceptedAfterExpiry = null,
+        // The user id who marked it accepted with acceptQuote; null when the signature accepted it
+        public readonly ?string $acceptedBy = null,
     ) {}
 
     /**
@@ -105,6 +117,12 @@ final class Quote implements \JsonSerializable
             lineItemCount: isset($data['lineItemCount']) ? (int) $data['lineItemCount'] : null,
             isSignatureExpired: isset($data['isSignatureExpired']) ? (bool) $data['isSignatureExpired'] : null,
             isExpired: isset($data['isExpired']) ? (bool) $data['isExpired'] : null,
+            signatureStatus: $data['signatureStatus'] ?? null,
+            signatureExpiresAt: $data['signatureExpiresAt'] ?? null,
+            signatureCompletedAt: $data['signatureCompletedAt'] ?? null,
+            acceptedAt: $data['acceptedAt'] ?? null,
+            acceptedAfterExpiry: isset($data['acceptedAfterExpiry']) ? (bool) $data['acceptedAfterExpiry'] : null,
+            acceptedBy: $data['acceptedBy'] ?? null,
         );
     }
 
@@ -169,6 +187,11 @@ final class Quote implements \JsonSerializable
         }
         if ($this->isExpired !== null) {
             $data['isExpired'] = $this->isExpired;
+        }
+        foreach (['signatureStatus', 'signatureExpiresAt', 'signatureCompletedAt', 'acceptedAt', 'acceptedAfterExpiry', 'acceptedBy'] as $field) {
+            if ($this->$field !== null) {
+                $data[$field] = $this->$field;
+            }
         }
 
         return $data;

@@ -6,6 +6,7 @@ import * as fs from 'fs';
 import * as nodePath from 'path';
 import { HttpClient, QuoteClientConfig, detectFileType } from '../http';
 import { toBlobPart } from '../utils/blob-part';
+import { ConflictError, ValidationError, QuoteAlreadyAcceptedError, QuoteNotSignedError } from '../utils/errors';
 import type { BulkImportResult, PaginationParams, SuccessResponse } from '../types/quote-shared';
 import type {
   Quote,
@@ -342,6 +343,27 @@ export class TurboQuote {
   static async voidQuote(id: string, request: VoidQuoteRequest): Promise<Quote> {
     const client = this.getClient();
     return this.unwrap(await client.post<{ result: Quote }>(`/v1/quotes/${id}/void`, request));
+  }
+
+  /**
+   * Mark a signed quote as accepted. Fixes a quote that is signed but still Sent (for example one
+   * signed after its Valid until date, or before the signature settled it automatically).
+   * Throws `QuoteAlreadyAcceptedError` (409) when it is already accepted and
+   * `QuoteNotSignedError` (400) when its signature is not complete.
+   */
+  static async acceptQuote(id: string): Promise<Quote> {
+    const client = this.getClient();
+    try {
+      return this.unwrap(await client.post<{ result: Quote }>(`/v1/quotes/${id}/accept`, {}));
+    } catch (error) {
+      if (error instanceof ConflictError && error.code === 'QUOTE_ALREADY_ACCEPTED') {
+        throw new QuoteAlreadyAcceptedError(error.message);
+      }
+      if (error instanceof ValidationError && error.code === 'QUOTE_NOT_SIGNED') {
+        throw new QuoteNotSignedError(error.message);
+      }
+      throw error;
+    }
   }
 
   static async handleExpiredQuote(id: string, request: HandleExpiredQuoteRequest): Promise<Quote> {

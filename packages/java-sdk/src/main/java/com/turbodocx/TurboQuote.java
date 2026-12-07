@@ -247,6 +247,30 @@ public final class TurboQuote {
     }
 
     /**
+     * Mark a signed quote as accepted. Fixes a quote that is signed but still Sent.
+     *
+     * @throws TurboDocxException.QuoteAlreadyAcceptedException when the quote is already accepted (409)
+     * @throws TurboDocxException.QuoteNotSignedException when its signature is not complete (400)
+     */
+    public Quote acceptQuote(String id) throws IOException {
+        Type type = new TypeToken<ResultEnvelope<Quote>>(){}.getType();
+        try {
+            ResultEnvelope<Quote> envelope = httpClient.post("/v1/quotes/" + id + "/accept", null, type);
+            return envelope.getResult();
+        } catch (TurboDocxException.ConflictException e) {
+            if (TurboDocxException.QuoteAlreadyAcceptedException.CODE.equals(e.getCode())) {
+                throw new TurboDocxException.QuoteAlreadyAcceptedException(e.getMessage());
+            }
+            throw e;
+        } catch (TurboDocxException.ValidationException e) {
+            if (TurboDocxException.QuoteNotSignedException.CODE.equals(e.getCode())) {
+                throw new TurboDocxException.QuoteNotSignedException(e.getMessage());
+            }
+            throw e;
+        }
+    }
+
+    /**
      * Handle an expired sent quote. Voids or declines the original and returns the
      * duplicate quote created with the new validity date.
      *

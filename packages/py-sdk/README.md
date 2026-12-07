@@ -916,7 +916,7 @@ print(prepared.get("email"))  # may be absent for an API-created quote — rende
 | Group | Methods |
 |:------|:--------|
 | **Quotes** | `list_quotes()`, `create_quote()`, `get_quote()`, `update_quote()`, `delete_quote()`, `duplicate_quote()`, `get_quote_summary()`, `list_quote_creators()` |
-| **Quote status** | `send_quote()`, `send_quote_with_deliverable()`, `decline_quote()`, `void_quote()`, `handle_expired_quote()` |
+| **Quote status** | `send_quote()`, `send_quote_with_deliverable()`, `decline_quote()`, `void_quote()`, `accept_quote()`, `handle_expired_quote()` |
 | **Price book ops** | `apply_price_book()`, `remove_price_book()`, `download_quote_pdf()` |
 | **Line items** | `list_line_items()`, `add_line_items()`, `add_bundle_line_items()`, `update_line_item()`, `remove_line_item()`, `get_quote_line_item_images()`, `get_line_item_images()`, `add_line_item_images()`, `reorder_line_item_images()`, `remove_line_item_image()` |
 | **Products** | `list_products()`, `create_product()`, `get_product()`, `update_product()`, `delete_product()`, `duplicate_product()`, `get_product_primary_images()`, `get_product_quote_images()` |

@@ -829,7 +829,7 @@ TurboQuote.configure({
 |---|---|
 | **Configuration** | `configure()` |
 | **Quotes** | `createQuote()`, `getQuote()`, `listQuotes()`, `updateQuote()`, `deleteQuote()`, `getQuoteSummary()`, `listQuoteCreators()`, `getNextQuoteNumber()` |
-| **Quote status transitions** | `sendQuote()`, `sendQuoteWithDeliverable()`, `declineQuote()`, `voidQuote()`, `handleExpiredQuote()`, `duplicateQuote()` |
+| **Quote status transitions** | `sendQuote()`, `sendQuoteWithDeliverable()`, `declineQuote()`, `voidQuote()`, `acceptQuote()`, `handleExpiredQuote()`, `duplicateQuote()` |
 | **Quote downloads** | `downloadQuotePdf()` |
 | **Line items** | `addLineItems()`, `addBundleLineItems()`, `listLineItems()`, `updateLineItem()`, `removeLineItem()`, `getQuoteLineItemImages()`, `getLineItemImages()`, `addLineItemImages()`, `reorderLineItemImages()`, `removeLineItemImage()` |
 | **Products** | `createProduct()`, `getProduct()`, `listProducts()`, `updateProduct()`, `deleteProduct()`, `duplicateProduct()`, `getProductPrimaryImages()`, `getProductQuoteImages()` |

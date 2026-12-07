@@ -285,6 +285,28 @@ module TurboDocxSdk
         unwrap(client.post("/v1/quotes/#{id}/void", request))
       end
 
+      # Mark a signed quote as accepted. Fixes a quote that is signed but still Sent.
+      #
+      # @param id [String]
+      # @return [Hash] the accepted quote
+      # @raise [QuoteAlreadyAcceptedError] (409) when the quote is already accepted
+      # @raise [QuoteNotSignedError] (400) when its signature is not complete
+      # @raise [NotFoundError] if the quote does not exist
+      # @raise [AuthenticationError] on invalid credentials
+      # @raise [NetworkError] on connection failure
+      def accept_quote(id)
+        client = get_client
+        unwrap(client.post("/v1/quotes/#{id}/accept", {}))
+      rescue ConflictError => e
+        raise QuoteAlreadyAcceptedError.new(e.message, code: e.code) if e.code == "QUOTE_ALREADY_ACCEPTED"
+
+        raise
+      rescue ValidationError => e
+        raise QuoteNotSignedError.new(e.message, code: e.code) if e.code == "QUOTE_NOT_SIGNED"
+
+        raise
+      end
+
       # Handle an expired sent quote. Voids or declines the original quote and
       # creates a duplicate carrying the new +newValidUntil+ date.
       #
