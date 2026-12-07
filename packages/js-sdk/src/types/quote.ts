@@ -25,9 +25,11 @@ import type { SignatureScheduleOptions } from './sign';
 export interface QuoteStatusInfo {
   currentStatus: string;
   canSend: boolean;
+  /** True only when the quote is Sent and its signature is completed (use `acceptQuote`). */
   canAccept: boolean;
   canDecline: boolean;
   canVoid: boolean;
+  /** True for accepted, declined and voided quotes, and for a Sent quote whose signature is captured. */
   isTerminal: boolean;
 }
 
@@ -90,6 +92,22 @@ export interface Quote {
    * signature has expired. The same rule as the `expired` status filter.
    */
   isExpired?: boolean;
+  /**
+   * The status of the quote's active signature request (`draft`, `setup_complete`, `review_ready`,
+   * `under_review`, `finalizing`, `completed`, `finalization_failed`, `voided`, `expired`), or null
+   * when the quote has none. Returned by listQuotes and getQuote.
+   */
+  signatureStatus?: string | null;
+  /** getQuote only: when the signing link stops working (ISO). Null when it never expires. */
+  signatureExpiresAt?: string | null;
+  /** getQuote only: when the last signer signed (ISO). Null until the signature is completed. */
+  signatureCompletedAt?: string | null;
+  /** When the quote was accepted (ISO). For a signature this is the signing time. Null until accepted. */
+  acceptedAt?: string | null;
+  /** True when the customer signed after the quote's Valid until date. */
+  acceptedAfterExpiry?: boolean;
+  /** The user id who marked the quote accepted with `acceptQuote`. Null when the signature accepted it. */
+  acceptedBy?: string | null;
 }
 
 // ============================================

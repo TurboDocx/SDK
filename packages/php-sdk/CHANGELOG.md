@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `TurboQuote::acceptQuote()` marks a signed quote as accepted (`POST /v1/quotes/:id/accept`); throws `QuoteAlreadyAcceptedException` (409) or `QuoteNotSignedException` (400). `Quote` gains `signatureStatus`, `signatureExpiresAt`, `signatureCompletedAt`, `acceptedAt`, `acceptedAfterExpiry` and `acceptedBy`.
 - TurboQuote list sorting: `sortBy` / `sortDirection` on `ListQuotesRequest`, `ListProductsRequest`, `ListPriceBooksRequest`, `ListBundlesRequest`, `ListCompaniesRequest`, `ListContactsRequest` (also used by `listCompanyContacts()`) and `ListTypesRequest`. Left out, each list keeps its old order.
 - Quote list filters on `ListQuotesRequest`: `companyIds`, `currencies` (`currency` now takes one value or an array too), the `expired` status, `createdBy`, `createdByApiKeys`, `validUntilWindow`, `validUntilFrom`, `validUntilTo`, `summaryCurrency`. `QuoteListResponse` gains `statusCounts` (`QuoteStatusCounts`) and `summary` (`QuoteSummary`); each `Quote` from the list carries `isExpired`, `isSignatureExpired` and `lineItemCount`.
 - `ListProductsRequest` `billingFrequency` / `currency` and `ListBundlesRequest` `currency` take one value or an array; `ListContactsRequest` takes `companyIds`.

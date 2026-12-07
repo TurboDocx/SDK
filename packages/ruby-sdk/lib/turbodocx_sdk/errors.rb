@@ -47,6 +47,20 @@ module TurboDocxSdk
     end
   end
 
+  # Raised by TurboQuote.accept_quote when the quote is already accepted (HTTP 409).
+  class QuoteAlreadyAcceptedError < ConflictError
+    def initialize(message = "This quote is already accepted.", code: nil)
+      super(message, code: code || "QUOTE_ALREADY_ACCEPTED")
+    end
+  end
+
+  # Raised by TurboQuote.accept_quote when the quote's signature is not complete (HTTP 400).
+  class QuoteNotSignedError < ValidationError
+    def initialize(message = "This quote can't be marked as accepted until its signature is complete.", code: nil)
+      super(message, code: code || "QUOTE_NOT_SIGNED")
+    end
+  end
+
   # Raised when rate limit is exceeded (HTTP 429).
   class RateLimitError < TurboDocxError
     def initialize(message = "Rate limit exceeded", code: nil)

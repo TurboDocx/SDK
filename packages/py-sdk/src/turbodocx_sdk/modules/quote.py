@@ -20,7 +20,14 @@ import json
 import os
 from typing import Any, Dict, List, Optional, Union
 
-from ..http import HttpClient, detect_file_type
+from ..http import (
+    ConflictError,
+    HttpClient,
+    QuoteAlreadyAcceptedError,
+    QuoteNotSignedError,
+    ValidationError,
+    detect_file_type,
+)
 from .sign import TurboSign
 
 
@@ -439,6 +446,26 @@ class TurboQuote:
         """Void a quote with a reason."""
         client = cls._get_client()
         return cls._unwrap(await client.post(f"/v1/quotes/{id}/void", request))
+
+    @classmethod
+    async def accept_quote(cls, id: str) -> Dict[str, Any]:
+        """Mark a signed quote as accepted.
+
+        Fixes a quote that is signed but still Sent. Raises ``QuoteAlreadyAcceptedError``
+        (409) when it is already accepted and ``QuoteNotSignedError`` (400) when its
+        signature is not complete.
+        """
+        client = cls._get_client()
+        try:
+            return cls._unwrap(await client.post(f"/v1/quotes/{id}/accept", {}))
+        except ConflictError as err:
+            if err.code == "QUOTE_ALREADY_ACCEPTED":
+                raise QuoteAlreadyAcceptedError(str(err), err.status_code, err.code) from err
+            raise
+        except ValidationError as err:
+            if err.code == "QUOTE_NOT_SIGNED":
+                raise QuoteNotSignedError(str(err), err.status_code, err.code) from err
+            raise
 
     @classmethod
     async def handle_expired_quote(cls, id: str, request: Dict[str, Any]) -> Dict[str, Any]:

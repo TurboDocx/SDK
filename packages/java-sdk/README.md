@@ -1192,7 +1192,7 @@ if (quote.getPreparedBy() != null) {
 | Group | Methods |
 |:------|:--------|
 | **Quotes** | `listQuotes`, `createQuote`, `getQuote`, `updateQuote`, `deleteQuote`, `duplicateQuote`, `applyPriceBook`, `removePriceBook`, `downloadQuotePdf`, `getQuoteSummary`, `listQuoteCreators`, `getNextQuoteNumber` |
-| **Quote status** | `sendQuote`, `sendQuoteWithDeliverable`, `declineQuote`, `voidQuote`, `handleExpiredQuote` |
+| **Quote status** | `sendQuote`, `sendQuoteWithDeliverable`, `declineQuote`, `voidQuote`, `acceptQuote`, `handleExpiredQuote` |
 | **Line items** | `listLineItems`, `addLineItems`, `addBundleLineItems`, `updateLineItem`, `removeLineItem`, `getQuoteLineItemImages`, `getLineItemImages`, `addLineItemImages`, `reorderLineItemImages`, `removeLineItemImage` |
 | **Products** | `listProducts`, `createProduct`, `getProduct`, `updateProduct`, `deleteProduct`, `duplicateProduct`, `getProductPrimaryImages`, `getProductQuoteImages` |
 | **Pricebooks** | `listPriceBooks`, `createPriceBook`, `getPriceBook`, `updatePriceBook`, `deletePriceBook`, `duplicatePriceBook`, `listPriceBookProducts` |

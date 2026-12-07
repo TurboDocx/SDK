@@ -1,6 +1,7 @@
 package turbodocx
 
 import (
+	"errors"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -360,6 +361,27 @@ func (c *QuoteClient) VoidQuote(ctx context.Context, id string, request *VoidQuo
 		Result Quote `json:"result"`
 	}
 	if err := c.http.Post(ctx, "/v1/quotes/"+id+"/void", request, &resp); err != nil {
+		return nil, err
+	}
+	return &resp.Result, nil
+}
+
+// AcceptQuote marks a signed quote as accepted. It fixes a quote that is signed but
+// still Sent. It returns *QuoteAlreadyAcceptedError (409) when the quote is already
+// accepted and *QuoteNotSignedError (400) when its signature is not complete.
+func (c *QuoteClient) AcceptQuote(ctx context.Context, id string) (*Quote, error) {
+	var resp struct {
+		Result Quote `json:"result"`
+	}
+	if err := c.http.Post(ctx, "/v1/quotes/"+id+"/accept", map[string]interface{}{}, &resp); err != nil {
+		var conflict *ConflictError
+		if errors.As(err, &conflict) && conflict.Code == "QUOTE_ALREADY_ACCEPTED" {
+			return nil, &QuoteAlreadyAcceptedError{ConflictError: *conflict}
+		}
+		var validation *ValidationError
+		if errors.As(err, &validation) && validation.Code == "QUOTE_NOT_SIGNED" {
+			return nil, &QuoteNotSignedError{ValidationError: *validation}
+		}
 		return nil, err
 	}
 	return &resp.Result, nil

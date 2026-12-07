@@ -169,6 +169,16 @@ class ConflictError(TurboDocxError):
     DEFAULT_CODE = "CONFLICT"
 
 
+class QuoteAlreadyAcceptedError(ConflictError):
+    """Raised by ``accept_quote`` when the quote is already accepted (HTTP 409, QUOTE_ALREADY_ACCEPTED)"""
+    DEFAULT_CODE = "QUOTE_ALREADY_ACCEPTED"
+
+
+class QuoteNotSignedError(ValidationError):
+    """Raised by ``accept_quote`` when the quote's signature is not complete (HTTP 400, QUOTE_NOT_SIGNED)"""
+    DEFAULT_CODE = "QUOTE_NOT_SIGNED"
+
+
 class RateLimitError(TurboDocxError):
     """Raised when rate limit is exceeded (HTTP 429)"""
     DEFAULT_CODE = "RATE_LIMIT_EXCEEDED"

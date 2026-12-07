@@ -935,7 +935,7 @@ TurboDocxSdk::TurboQuote.configure(
 |---|---|
 | **Configuration** | `configure` |
 | **Quotes** | `create_quote`, `get_quote`, `list_quotes`, `update_quote`, `delete_quote`, `duplicate_quote`, `get_quote_summary`, `list_quote_creators` |
-| **Quote status transitions** | `send_quote`, `decline_quote`, `void_quote`, `handle_expired_quote` |
+| **Quote status transitions** | `send_quote`, `decline_quote`, `void_quote`, `accept_quote`, `handle_expired_quote` |
 | **Quote extras** | `send_quote_with_deliverable`, `apply_price_book`, `remove_price_book`, `download_quote_pdf` |
 | **Line items** | `add_line_items`, `add_bundle_line_items`, `list_line_items`, `update_line_item`, `remove_line_item`, `get_quote_line_item_images`, `get_line_item_images`, `add_line_item_images`, `reorder_line_item_images`, `remove_line_item_image` |
 | **Products** | `create_product`, `bulk_create_products`, `get_product`, `list_products`, `update_product`, `delete_product`, `duplicate_product`, `get_product_primary_images`, `get_product_quote_images` |

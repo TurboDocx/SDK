@@ -79,6 +79,18 @@ class Quote(TypedDict, total=False):
     # list_quotes only: a draft or sent quote past its Valid until day (UTC), or whose
     # signature expired. The same rule as the "expired" status filter.
     isExpired: bool
+    # Status of the active signature request ("completed", "expired", "finalizing", ...), or None
+    signatureStatus: Optional[str]
+    # get_quote only: when the signing link stops working (ISO); None when it never expires
+    signatureExpiresAt: Optional[str]
+    # get_quote only: when the last signer signed (ISO); None until completed
+    signatureCompletedAt: Optional[str]
+    # When the quote was accepted (ISO); for a signature this is the signing time
+    acceptedAt: Optional[str]
+    # True when the customer signed after the quote's Valid until date
+    acceptedAfterExpiry: bool
+    # The user id who marked it accepted with accept_quote; None when the signature accepted it
+    acceptedBy: Optional[str]
 
 
 # ============================================

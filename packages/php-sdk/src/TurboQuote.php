@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace TurboDocx;
 
 use TurboDocx\Config\QuoteClientConfig;
+use TurboDocx\Exceptions\ConflictException;
+use TurboDocx\Exceptions\QuoteAlreadyAcceptedException;
+use TurboDocx\Exceptions\QuoteNotSignedException;
+use TurboDocx\Exceptions\ValidationException;
 use TurboDocx\Utils\FileTypeDetector;
 use TurboDocx\Types\Quote\BulkImportResult;
 use TurboDocx\Types\Quote\Bundle;
@@ -459,6 +463,32 @@ final class TurboQuote
     {
         $client = self::getClient();
         return Quote::fromArray(self::unwrap($client->post("/v1/quotes/{$id}/void", $request->toArray())));
+    }
+
+    /**
+     * Mark a signed quote as accepted. Fixes a quote that is signed but still Sent.
+     *
+     * @param string $id
+     * @return Quote
+     * @throws QuoteAlreadyAcceptedException When the quote is already accepted (409)
+     * @throws QuoteNotSignedException When its signature is not complete (400)
+     */
+    public static function acceptQuote(string $id): Quote
+    {
+        $client = self::getClient();
+        try {
+            return Quote::fromArray(self::unwrap($client->post("/v1/quotes/{$id}/accept", new \stdClass())));
+        } catch (ConflictException $e) {
+            if ($e->errorCode === 'QUOTE_ALREADY_ACCEPTED') {
+                throw new QuoteAlreadyAcceptedException($e->getMessage(), $e);
+            }
+            throw $e;
+        } catch (ValidationException $e) {
+            if ($e->errorCode === 'QUOTE_NOT_SIGNED') {
+                throw new QuoteNotSignedException($e->getMessage(), $e);
+            }
+            throw $e;
+        }
     }
 
     /**

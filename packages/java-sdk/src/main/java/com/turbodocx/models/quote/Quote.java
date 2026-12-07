@@ -46,6 +46,18 @@ public class Quote {
      * expired. The same rule as the "expired" status filter.
      */
     private Boolean isExpired;
+    /** Status of the active signature request ("completed", "expired", ...); null when none */
+    private String signatureStatus;
+    /** getQuote only: when the signing link stops working (ISO); null when it never expires */
+    private String signatureExpiresAt;
+    /** getQuote only: when the last signer signed (ISO); null until completed */
+    private String signatureCompletedAt;
+    /** When the quote was accepted (ISO); for a signature this is the signing time */
+    private String acceptedAt;
+    /** True when the customer signed after the quote's Valid until date */
+    private Boolean acceptedAfterExpiry;
+    /** The user id who marked it accepted with acceptQuote; null when the signature accepted it */
+    private String acceptedBy;
 
     public String getId() { return id; }
     public String getOrgId() { return orgId; }
@@ -93,6 +105,12 @@ public class Quote {
     public Integer getLineItemCount() { return lineItemCount; }
     public Boolean getIsSignatureExpired() { return isSignatureExpired; }
     public Boolean getIsExpired() { return isExpired; }
+    public String getSignatureStatus() { return signatureStatus; }
+    public String getSignatureExpiresAt() { return signatureExpiresAt; }
+    public String getSignatureCompletedAt() { return signatureCompletedAt; }
+    public String getAcceptedAt() { return acceptedAt; }
+    public Boolean getAcceptedAfterExpiry() { return acceptedAfterExpiry; }
+    public String getAcceptedBy() { return acceptedBy; }
 
     /**
      * Nested creator type. Also what TurboQuote#listQuoteCreators returns: there {@code name},

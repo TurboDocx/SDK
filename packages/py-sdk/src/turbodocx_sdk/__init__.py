@@ -60,6 +60,8 @@ from .http import (
     ValidationError,
     NotFoundError,
     ConflictError,
+    QuoteAlreadyAcceptedError,
+    QuoteNotSignedError,
     RateLimitError,
     NetworkError
 )
@@ -112,6 +114,8 @@ __all__ = [
     "ValidationError",
     "NotFoundError",
     "ConflictError",
+    "QuoteAlreadyAcceptedError",
+    "QuoteNotSignedError",
     "RateLimitError",
     "NetworkError",
     "__version__",
