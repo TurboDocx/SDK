@@ -1420,12 +1420,12 @@ The API also returns more specific codes, passed through unchanged:
 | `QuoteContactRequired` | 400 | The quote's contact is missing a name or email. |
 | `QuoteCustomerInactive` | 400 | The quote's company or contact was deleted or deactivated. |
 | `SpendCapReached` | 402 | Pay-as-you-go is on, and this document would take the billing period's charges past the organization's monthly spend cap. An admin can raise the cap in **Settings > Billing and usage**. |
-| `SignatureLimitExceeded` | 402 | The plan's signatures for the month are used up and pay-as-you-go is off or paused. When the body also has `limitType: "api_key"`, it is the API key's monthly allowance that is used up. |
+| `SignatureLimitExceeded` | 402 | Your API keys' signatures for the month are used up and pay-as-you-go is off or paused. When the body also has `limitType: "api_key"`, it is the API key's monthly allowance that is used up. |
 | `QuoteLimitExceeded` | 402 | The API key's monthly allowance of quotes is used up (`limitType: "api_key"`) and pay-as-you-go is off or paused. |
-| `InsufficientnumQuotesSent` | 400 | The plan's quotes for the month are used up and pay-as-you-go is off or paused. |
-| `InsufficientnumGeneratedDeliverables` | 400 | The plan's generated documents for the month are used up and pay-as-you-go is off or paused. |
+| `InsufficientnumQuotesSent` | 400 | Your API keys' quotes for the month are used up and pay-as-you-go is off or paused. |
+| `InsufficientnumGeneratedDeliverables` | 400 | Your API keys' generated documents for the month are used up and pay-as-you-go is off or paused. |
 
-The plan limit and pay-as-you-go codes above come from the organization's monthly limits. With [pay-as-you-go](https://docs.turbodocx.com/docs/Advanced-Configuration/Pay-As-You-Go) on, documents sent with an API key keep going past the plan's limit, billed per document, until the spend cap. A `402` has no dedicated class: it is raised as a `TurboDocxSdk::TurboDocxError` (`e.status_code == 402`) with the `code` above.
+The plan limit and pay-as-you-go codes above come from your API keys' monthly allowance, which is separate from the app's. With [pay-as-you-go](https://docs.turbodocx.com/docs/Advanced-Configuration/Pay-As-You-Go) on, documents sent with an API key keep going past it, billed per document, until the spend cap. A `402` has no dedicated class: it is raised as a `TurboDocxSdk::TurboDocxError` (`e.status_code == 402`) with the `code` above.
 
 Error **messages** carry the actionable reason, not a generic envelope — multiple field errors
 are joined with `"; "`, e.g. `"name" is not allowed to be empty; "companyId" must be a valid GUID`.
