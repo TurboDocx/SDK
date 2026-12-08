@@ -4320,12 +4320,12 @@ components:
     PaymentRequired:
       description: >-
         A plan or pay-as-you-go limit was reached (402). `type` (and `code`, when sent) is
-        `SignatureLimitExceeded` (the plan's signatures, or with `limitType: api_key` the API key's
+        `SignatureLimitExceeded` (the API keys' monthly signatures, or with `limitType: api_key` the API key's
         monthly allowance), `QuoteLimitExceeded` (the API key's monthly quote allowance),
         `SpendCapReached` (pay-as-you-go reached the organization's monthly spend cap), or
         `OtpNotEntitled` / `SmsOtpLimitExceeded` (verification not on the plan). With pay-as-you-go
-        on, a live API key goes past the plan's limit instead, billed per document, until the spend
-        cap. A plan's quotes or generated documents running out is a 400 instead
+        on, a live API key goes past its monthly allowance instead, billed per document, until the spend
+        cap. The API keys' quotes or generated documents running out is a 400 instead
         (`InsufficientnumQuotesSent`, `InsufficientnumGeneratedDeliverables`). The SDKs raise a 402
         as their base error with `statusCode` 402. See
         https://docs.turbodocx.com/docs/Advanced-Configuration/Pay-As-You-Go
