@@ -1,4 +1,4 @@
-[![TurboDocx](https://raw.githubusercontent.com/TurboDocx/SDK/main/packages/js-sdk/banner.png)](https://www.turbodocx.com)
+[![TurboDocx embedded signing for the web](https://raw.githubusercontent.com/TurboDocx/SDK/main/packages/embed/banner.png)](https://www.turbodocx.com)
 
 <div align="center">
 

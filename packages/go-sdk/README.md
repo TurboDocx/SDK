@@ -1,4 +1,4 @@
-[![TurboDocx](https://raw.githubusercontent.com/TurboDocx/SDK/main/packages/go-sdk/banner.png)](https://www.turbodocx.com)
+[![TurboDocx Go SDK](https://raw.githubusercontent.com/TurboDocx/SDK/main/packages/go-sdk/banner.png)](https://www.turbodocx.com)
 
 <div align="center">
 
