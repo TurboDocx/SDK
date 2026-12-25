@@ -1,4 +1,4 @@
-[![TurboDocx](https://raw.githubusercontent.com/TurboDocx/SDK/main/packages/js-sdk/banner.png)](https://www.turbodocx.com)
+[![TurboDocx Ruby SDK](https://raw.githubusercontent.com/TurboDocx/SDK/main/packages/ruby-sdk/banner.png)](https://www.turbodocx.com)
 
 <div align="center">
 
