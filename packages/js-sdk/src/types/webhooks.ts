@@ -81,7 +81,7 @@ export const WEBHOOK_EVENTS = [
   WebhookEvents.VOIDED,
 ] as const;
 
-/** The closed union of the 7 events the backend dispatches today. */
+/** The closed union of the 7 signature events. */
 export type KnownWebhookEvent = (typeof WEBHOOK_EVENTS)[number];
 
 /**

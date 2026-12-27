@@ -61,7 +61,7 @@ enum WebhookEvent: string
 
     /**
      * All 7 event wire strings, in lifecycle order. Pass straight to
-     * `createWebhook(events: WebhookEvent::all())` to subscribe to everything.
+     * `createWebhook(events: WebhookEvent::all())` to subscribe to every signature event.
      *
      * @return array<int, string>
      */

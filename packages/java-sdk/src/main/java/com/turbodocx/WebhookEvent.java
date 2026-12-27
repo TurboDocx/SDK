@@ -103,8 +103,8 @@ public enum WebhookEvent {
 
     /**
      * All 7 event wire strings, in lifecycle order. Pass straight to
-     * {@code createWebhook(urls, WebhookEvent.allValues())} to subscribe to
-     * everything.
+     * {@code createWebhook(urls, WebhookEvent.allValues())} to subscribe to every
+     * signature event.
      */
     public static List<String> allValues() {
         List<String> values = new ArrayList<>(values().length);

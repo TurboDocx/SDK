@@ -134,7 +134,7 @@ module TurboDocxSdk
     VOIDED = "signature.document.voided"
 
     # All 7 events, in lifecycle order. Pass straight to
-    # +create_webhook(events: WebhookEvent::ALL)+ to subscribe to everything.
+    # +create_webhook(events: WebhookEvent::ALL)+ to subscribe to every signature event.
     ALL = [
       SENT,
       VIEWED,

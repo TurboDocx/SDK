@@ -930,6 +930,7 @@ By default the helper enforces a 300-second timestamp tolerance to prevent repla
 |:---------|:--------|
 | **Configuration** | `configure` |
 | **Webhook CRUD** | `create_webhook`, `get_webhook`, `update_webhook`, `delete_webhook` |
+| **Event catalog** | `list_webhook_events` |
 | **Testing** | `test_webhook`, `notify_webhook` |
 | **Secret** | `regenerate_webhook_secret` |
 | **Deliveries** | `list_webhook_deliveries`, `replay_webhook_delivery`, `get_webhook_stats` |
