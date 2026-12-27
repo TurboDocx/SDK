@@ -269,11 +269,18 @@ const (
 	ScopePartnerAPIKeysUpdate = "partner-apikeys:update"
 	ScopePartnerAPIKeysDelete = "partner-apikeys:delete"
 	ScopeAuditRead            = "audit:read"
+	ScopePartnerUpdate        = "partner:update"
 )
 
 // =============================================
 // Request Types
 // =============================================
+
+// UpdatePartnerRequest is the request to update the partner's own profile.
+// DisplayName has no omitempty so a nil value is sent as null and clears it.
+type UpdatePartnerRequest struct {
+	DisplayName *string `json:"displayName"`
+}
 
 // CreateOrganizationRequest is the request to create an organization
 type CreateOrganizationRequest struct {
@@ -410,6 +417,19 @@ type ListAuditLogsRequest struct {
 type SuccessResponse struct {
 	Success bool   `json:"success"`
 	Message string `json:"message,omitempty"`
+}
+
+// PartnerProfile is the partner's own profile
+type PartnerProfile struct {
+	ID          string  `json:"id"`
+	Name        string  `json:"name"`
+	DisplayName *string `json:"displayName"`
+}
+
+// PartnerProfileResponse is the response for reading or updating the partner profile
+type PartnerProfileResponse struct {
+	Success bool           `json:"success"`
+	Data    PartnerProfile `json:"data"`
 }
 
 // OrganizationResponse is the response for organization create/update
@@ -585,6 +605,30 @@ type AuditLogListResponse struct {
 		Limit        int             `json:"limit"`
 		Offset       int             `json:"offset"`
 	} `json:"data"`
+}
+
+// =============================================
+// Partner Profile
+// =============================================
+
+// GetPartner gets the partner's own profile
+func (c *PartnerClient) GetPartner(ctx context.Context) (*PartnerProfileResponse, error) {
+	var response PartnerProfileResponse
+	err := c.http.Get(ctx, c.basePath(), &response)
+	if err != nil {
+		return nil, err
+	}
+	return &response, nil
+}
+
+// UpdatePartner updates the partner's own profile
+func (c *PartnerClient) UpdatePartner(ctx context.Context, req *UpdatePartnerRequest) (*PartnerProfileResponse, error) {
+	var response PartnerProfileResponse
+	err := c.http.Patch(ctx, c.basePath(), req, &response)
+	if err != nil {
+		return nil, err
+	}
+	return &response, nil
 }
 
 // =============================================

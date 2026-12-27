@@ -554,6 +554,20 @@ TURBODOCX_PARTNER_API_KEY=TDXP-your-partner-api-key
 TURBODOCX_PARTNER_ID=your-partner-uuid
 ```
 
+#### Partner Profile
+
+```ruby
+# Get the partner's own profile (displayName may be nil)
+partner = TurboDocxSdk::TurboPartner.get_partner
+puts partner["data"]["displayName"]
+
+# Update the customer-facing name shown to managed organizations
+TurboDocxSdk::TurboPartner.update_partner("displayName" => "Acme")
+
+# Pass nil or "" to clear it
+TurboDocxSdk::TurboPartner.update_partner("displayName" => nil)
+```
+
 #### Organization Management
 
 ```ruby
@@ -730,10 +744,11 @@ logs["data"]["results"].each do |entry|
 end
 ```
 
-#### All 25 Methods
+#### All 29 Methods
 
 | Category | Methods |
 |:---------|:--------|
+| **Partner Profile** | `get_partner`, `update_partner` |
 | **Organizations** | `create_organization`, `list_organizations`, `get_organization_details`, `update_organization_info`, `delete_organization`, `update_organization_entitlements` |
 | **Org display preferences** | `get_organization_preferences`, `update_organization_preferences` |
 | **Org Users** | `add_user_to_organization`, `list_organization_users`, `update_organization_user_role`, `remove_user_from_organization`, `resend_organization_invitation_to_user` |
@@ -1238,6 +1253,7 @@ TurboDocxSdk::QuoteNumberResetCadence::NEVER  # "never"
 
 # Partner API key permission scopes
 TurboDocxSdk::PartnerScope::ORG_READ          # "org:read"
+TurboDocxSdk::PartnerScope::PARTNER_UPDATE    # "partner:update"
 TurboDocxSdk::PartnerScope::AUDIT_READ        # "audit:read"
 ```
 

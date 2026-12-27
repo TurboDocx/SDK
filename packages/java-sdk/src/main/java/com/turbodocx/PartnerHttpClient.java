@@ -82,6 +82,25 @@ class PartnerHttpClient {
         return execute(request);
     }
 
+    /**
+     * PATCH with a pre-serialized JSON string body.
+     * Use this when the body has already been serialized (e.g., to preserve an explicit null
+     * that default Gson would drop).
+     */
+    public JsonObject patchRawJson(String path, String jsonBody) throws IOException {
+        RequestBody requestBody = jsonBody != null
+                ? RequestBody.create(jsonBody, JSON)
+                : RequestBody.create("{}", JSON);
+
+        Request request = new Request.Builder()
+                .url(baseUrl + path)
+                .headers(buildHeaders())
+                .patch(requestBody)
+                .build();
+
+        return execute(request);
+    }
+
     public JsonObject delete(String path) throws IOException {
         Request request = new Request.Builder()
                 .url(baseUrl + path)

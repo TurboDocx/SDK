@@ -28,6 +28,7 @@ export type PartnerScope =
   | 'partner-apikeys:read'
   | 'partner-apikeys:update'
   | 'partner-apikeys:delete'
+  | 'partner:update'
   | 'audit:read';
 
 export type OrgUserRole = 'admin' | 'contributor' | 'user' | 'viewer';
@@ -99,6 +100,12 @@ export interface PartnerApiKey {
   lastUsedOn?: string;
   lastUsedIP?: string;
   updatedOn?: string;
+}
+
+export interface PartnerProfile {
+  id: string;
+  name: string;
+  displayName: string | null;
 }
 
 export interface PartnerPermissions {
@@ -259,6 +266,10 @@ export interface UpdatePartnerUserRequest {
   permissions?: PartnerPermissions;
 }
 
+export interface UpdatePartnerRequest {
+  displayName: string | null;
+}
+
 export interface ListAuditLogsRequest {
   limit?: number;
   offset?: number;
@@ -301,6 +312,11 @@ export interface OrganizationDetailResponse {
     features?: Features;
     tracking?: Tracking;
   };
+}
+
+export interface PartnerProfileResponse {
+  success: boolean;
+  data: PartnerProfile;
 }
 
 export interface EntitlementsResponse {

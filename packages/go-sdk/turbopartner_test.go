@@ -931,6 +931,134 @@ func TestGetPartnerAuditLogs(t *testing.T) {
 }
 
 // =============================================
+// Partner Profile Tests
+// =============================================
+
+func TestGetPartner(t *testing.T) {
+	t.Run("gets partner profile", func(t *testing.T) {
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			assert.Equal(t, "GET", r.Method)
+			assert.Equal(t, "/partner/test-partner-id", r.URL.Path)
+			assert.Equal(t, "Bearer TDXP-test-key", r.Header.Get("Authorization"))
+
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(map[string]interface{}{
+				"success": true,
+				"data": map[string]interface{}{
+					"id":          "partner-123",
+					"name":        "Acme Partner",
+					"displayName": "Acme",
+				},
+			})
+		}))
+		defer server.Close()
+
+		client := newTestPartnerClient(t, server.URL)
+		result, err := client.GetPartner(context.Background())
+
+		require.NoError(t, err)
+		assert.True(t, result.Success)
+		assert.Equal(t, "partner-123", result.Data.ID)
+		assert.Equal(t, "Acme Partner", result.Data.Name)
+		require.NotNil(t, result.Data.DisplayName)
+		assert.Equal(t, "Acme", *result.Data.DisplayName)
+	})
+
+	t.Run("parses null displayName", func(t *testing.T) {
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(map[string]interface{}{
+				"success": true,
+				"data": map[string]interface{}{
+					"id":          "partner-123",
+					"name":        "Acme Partner",
+					"displayName": nil,
+				},
+			})
+		}))
+		defer server.Close()
+
+		client := newTestPartnerClient(t, server.URL)
+		result, err := client.GetPartner(context.Background())
+
+		require.NoError(t, err)
+		assert.True(t, result.Success)
+		assert.Equal(t, "partner-123", result.Data.ID)
+		assert.Nil(t, result.Data.DisplayName)
+	})
+}
+
+func TestUpdatePartner(t *testing.T) {
+	t.Run("updates display name", func(t *testing.T) {
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			assert.Equal(t, "PATCH", r.Method)
+			assert.Equal(t, "/partner/test-partner-id", r.URL.Path)
+			assert.Equal(t, "Bearer TDXP-test-key", r.Header.Get("Authorization"))
+
+			body, err := io.ReadAll(r.Body)
+			require.NoError(t, err)
+			assert.Equal(t, `{"displayName":"Acme"}`, string(body))
+
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(map[string]interface{}{
+				"success": true,
+				"data": map[string]interface{}{
+					"id":          "partner-123",
+					"name":        "Acme Partner",
+					"displayName": "Acme",
+				},
+			})
+		}))
+		defer server.Close()
+
+		client := newTestPartnerClient(t, server.URL)
+		displayName := "Acme"
+		result, err := client.UpdatePartner(context.Background(), &UpdatePartnerRequest{
+			DisplayName: &displayName,
+		})
+
+		require.NoError(t, err)
+		assert.True(t, result.Success)
+		assert.Equal(t, "partner-123", result.Data.ID)
+		require.NotNil(t, result.Data.DisplayName)
+		assert.Equal(t, "Acme", *result.Data.DisplayName)
+	})
+
+	t.Run("clears display name with null", func(t *testing.T) {
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			assert.Equal(t, "PATCH", r.Method)
+			assert.Equal(t, "/partner/test-partner-id", r.URL.Path)
+
+			body, err := io.ReadAll(r.Body)
+			require.NoError(t, err)
+			assert.Contains(t, string(body), `"displayName":null`)
+
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(map[string]interface{}{
+				"success": true,
+				"data": map[string]interface{}{
+					"id":          "partner-123",
+					"name":        "Acme Partner",
+					"displayName": nil,
+				},
+			})
+		}))
+		defer server.Close()
+
+		client := newTestPartnerClient(t, server.URL)
+		result, err := client.UpdatePartner(context.Background(), &UpdatePartnerRequest{})
+
+		require.NoError(t, err)
+		assert.True(t, result.Success)
+		assert.Nil(t, result.Data.DisplayName)
+	})
+}
+
+func TestPartnerScopeUpdate(t *testing.T) {
+	assert.Equal(t, "partner:update", ScopePartnerUpdate)
+}
+
+// =============================================
 // Error Handling Tests
 // =============================================
 

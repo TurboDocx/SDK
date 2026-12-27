@@ -67,6 +67,105 @@ RSpec.describe TurboDocxSdk::TurboPartner do
   end
 
   # ============================================
+  # PARTNER PROFILE
+  # ============================================
+
+  describe "Partner Profile" do
+    before { described_class.configure(partner_api_key: partner_api_key, partner_id: partner_id) }
+
+    describe ".get_partner" do
+      it "gets the partner profile from /partner/{partnerId} with no trailing segment" do
+        mock_response = {
+          "success" => true,
+          "data" => { "id" => partner_id, "name" => "Acme Partner", "displayName" => "Acme" }
+        }
+        allow(mock_client).to receive(:get).and_return(mock_response)
+
+        result = described_class.get_partner
+
+        expect(result["data"]["id"]).to eq(partner_id)
+        expect(result["data"]["name"]).to eq("Acme Partner")
+        expect(result["data"]["displayName"]).to eq("Acme")
+        expect(mock_client).to have_received(:get).with(
+          "/partner/#{partner_id}"
+        )
+      end
+
+      it "parses a response with displayName null" do
+        mock_response = JSON.parse(
+          '{"success":true,"data":{"id":"partner-uuid-123","name":"Acme Partner","displayName":null}}'
+        )
+        allow(mock_client).to receive(:get).and_return(mock_response)
+
+        result = described_class.get_partner
+
+        expect(result["data"]).to include("displayName")
+        expect(result["data"]["displayName"]).to be_nil
+      end
+    end
+
+    describe ".update_partner" do
+      it "sends displayName verbatim on PATCH /partner/{partnerId}" do
+        mock_response = {
+          "success" => true,
+          "data" => { "id" => partner_id, "name" => "Acme Partner", "displayName" => "Acme" }
+        }
+        allow(mock_client).to receive(:patch).and_return(mock_response)
+
+        result = described_class.update_partner({ "displayName" => "Acme" })
+
+        expect(result["data"]["displayName"]).to eq("Acme")
+        expect(mock_client).to have_received(:patch).with(
+          "/partner/#{partner_id}",
+          { "displayName" => "Acme" }
+        )
+      end
+
+      it "does not mutate the caller's request hash" do
+        allow(mock_client).to receive(:patch).and_return(
+          "success" => true,
+          "data" => { "id" => partner_id, "name" => "Acme Partner", "displayName" => "Acme" }
+        )
+
+        request = { "displayName" => "Acme" }
+        described_class.update_partner(request)
+
+        expect(request).to eq({ "displayName" => "Acme" })
+      end
+
+      it "sends an explicit displayName null on the wire to clear it" do
+        allow(TurboDocxSdk::HttpClient).to receive(:new).and_call_original
+        described_class.configure(partner_api_key: partner_api_key, partner_id: partner_id)
+        sent = nil
+        response = Net::HTTPOK.new("1.1", "200", "OK")
+        allow(response).to receive(:body).and_return('{"success":true,"data":{"displayName":null}}')
+        allow_any_instance_of(Net::HTTP).to receive(:request) do |_http, req|
+          sent = req
+          response
+        end
+
+        described_class.update_partner({ "displayName" => nil })
+
+        expect(sent.method).to eq("PATCH")
+        expect(sent.path).to end_with("/partner/#{partner_id}")
+        expect(sent.body).to eq('{"displayName":null}')
+      end
+
+      it "parses a response with displayName null" do
+        mock_response = JSON.parse(
+          '{"success":true,"data":{"id":"partner-uuid-123","name":"Acme Partner","displayName":null}}'
+        )
+        allow(mock_client).to receive(:patch).and_return(mock_response)
+
+        result = described_class.update_partner({ "displayName" => nil })
+
+        expect(result["data"]).to include("displayName")
+        expect(result["data"]["displayName"]).to be_nil
+      end
+    end
+  end
+
+  # ============================================
   # ORGANIZATION MANAGEMENT
   # ============================================
 

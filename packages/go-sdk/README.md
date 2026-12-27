@@ -469,6 +469,25 @@ export TURBODOCX_PARTNER_API_KEY=TDXP-your-partner-key
 export TURBODOCX_PARTNER_ID=your-partner-uuid
 ```
 
+#### Partner Profile
+
+```go
+// Get the partner's own profile
+profile, err := partner.GetPartner(ctx)
+if profile.Data.DisplayName != nil {
+    fmt.Println(*profile.Data.DisplayName)
+}
+
+// Update the customer-facing display name
+name := "Acme"
+updated, err := partner.UpdatePartner(ctx, &turbodocx.UpdatePartnerRequest{
+    DisplayName: &name,
+})
+
+// Clear the display name
+_, err = partner.UpdatePartner(ctx, &turbodocx.UpdatePartnerRequest{})
+```
+
 #### Organization Management
 
 ```go
@@ -693,6 +712,7 @@ logs, err := partner.GetPartnerAuditLogs(ctx, &turbodocx.ListAuditLogsRequest{
 | `partner-users:read` | View partner portal users |
 | `partner-users:update` | Update partner portal users |
 | `partner-users:delete` | Remove partner portal users |
+| `partner:update` | Update the partner's own profile (also allows reading it) |
 | `audit:read` | View audit logs |
 
 ---

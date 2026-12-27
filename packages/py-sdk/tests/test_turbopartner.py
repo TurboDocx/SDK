@@ -1,8 +1,10 @@
 """
 TurboPartner Module Tests
 
-Tests for all 25 TurboPartner operations:
+Tests for all 29 TurboPartner operations:
+- Partner profile (2 methods)
 - Organization management (6 methods)
+- Organization display preferences (2 methods)
 - Organization user management (5 methods)
 - Organization API key management (4 methods)
 - Partner API key management (4 methods)
@@ -16,6 +18,7 @@ from turbodocx_sdk import TurboPartner, AuthenticationError
 from turbodocx_sdk.modules.partner import (
     SCOPE_ORG_READ,
     SCOPE_AUDIT_READ,
+    SCOPE_PARTNER_UPDATE,
 )
 from turbodocx_sdk.utils.client_context import ClientContext
 
@@ -119,6 +122,137 @@ class TestTurboPartnerClientContext:
         h = self._headers(client_context=ClientContext(user_agent="my-app/9.9"))
         assert h["Authorization"] == "Bearer TDXP-test-key"
         assert h["Content-Type"] == "application/json"
+
+
+# =========================================================================
+# Partner Profile
+# =========================================================================
+
+class TestGetPartner:
+    def setup_method(self):
+        TurboPartner._client = None
+        TurboPartner._partner_id = None
+
+    @pytest.mark.asyncio
+    async def test_get_partner(self):
+        mock_response = {
+            "success": True,
+            "data": {
+                "id": PARTNER_ID,
+                "name": "Acme Partner",
+                "displayName": "Acme"
+            }
+        }
+
+        with patch.object(TurboPartner, '_get_client') as mock_get:
+            mock_client = MagicMock()
+            mock_client.get = AsyncMock(return_value=mock_response)
+            mock_get.return_value = mock_client
+            TurboPartner._partner_id = PARTNER_ID
+
+            result = await TurboPartner.get_partner()
+
+            assert result["success"] is True
+            assert result["data"]["id"] == PARTNER_ID
+            assert result["data"]["name"] == "Acme Partner"
+            assert result["data"]["displayName"] == "Acme"
+            mock_client.get.assert_called_once_with(f"/partner/{PARTNER_ID}")
+
+    @pytest.mark.asyncio
+    async def test_get_partner_parses_null_display_name(self):
+        mock_response = {
+            "success": True,
+            "data": {
+                "id": PARTNER_ID,
+                "name": "Acme Partner",
+                "displayName": None
+            }
+        }
+
+        with patch.object(TurboPartner, '_get_client') as mock_get:
+            mock_client = MagicMock()
+            mock_client.get = AsyncMock(return_value=mock_response)
+            mock_get.return_value = mock_client
+            TurboPartner._partner_id = PARTNER_ID
+
+            result = await TurboPartner.get_partner()
+
+            assert result["data"]["displayName"] is None
+
+
+class TestUpdatePartner:
+    def setup_method(self):
+        TurboPartner._client = None
+        TurboPartner._partner_id = None
+
+    @pytest.mark.asyncio
+    async def test_update_partner(self):
+        mock_response = {
+            "success": True,
+            "data": {
+                "id": PARTNER_ID,
+                "name": "Acme Partner",
+                "displayName": "Acme"
+            }
+        }
+
+        with patch.object(TurboPartner, '_get_client') as mock_get:
+            mock_client = MagicMock()
+            mock_client.patch = AsyncMock(return_value=mock_response)
+            mock_get.return_value = mock_client
+            TurboPartner._partner_id = PARTNER_ID
+
+            result = await TurboPartner.update_partner(display_name="Acme")
+
+            assert result["data"]["displayName"] == "Acme"
+            mock_client.patch.assert_called_once_with(
+                f"/partner/{PARTNER_ID}",
+                data={"displayName": "Acme"}
+            )
+
+    @pytest.mark.asyncio
+    async def test_update_partner_send_null_display_name_raw_body(self):
+        import httpx
+
+        captured = {}
+        response_body = {
+            "success": True,
+            "data": {
+                "id": PARTNER_ID,
+                "name": "Acme Partner",
+                "displayName": None
+            }
+        }
+
+        def handler(request):
+            captured["method"] = request.method
+            captured["url"] = str(request.url)
+            captured["content"] = request.content
+            return httpx.Response(200, json=response_body)
+
+        real_async_client = httpx.AsyncClient
+
+        def make_client(*args, **kwargs):
+            return real_async_client(
+                *args, transport=httpx.MockTransport(handler), **kwargs
+            )
+
+        with patch("turbodocx_sdk.http.httpx.AsyncClient", side_effect=make_client):
+            TurboPartner.configure(
+                partner_api_key="TDXP-test-key",
+                partner_id=PARTNER_ID,
+                base_url="https://api.example.com"
+            )
+
+            result = await TurboPartner.update_partner(display_name=None)
+
+        assert result["data"]["displayName"] is None
+        assert captured["method"] == "PATCH"
+        assert captured["url"] == f"https://api.example.com/partner/{PARTNER_ID}"
+        assert b'"displayName":null' in captured["content"]
+
+    def test_partner_update_scope_constant(self):
+        assert SCOPE_PARTNER_UPDATE == "partner:update"
 
 
 # =========================================================================
