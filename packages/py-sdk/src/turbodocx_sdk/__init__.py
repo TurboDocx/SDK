@@ -50,6 +50,7 @@ from .modules.partner import (
     SCOPE_PARTNER_APIKEYS_UPDATE,
     SCOPE_PARTNER_APIKEYS_DELETE,
     SCOPE_AUDIT_READ,
+    SCOPE_PARTNER_UPDATE,
 )
 from .http import (
     HttpClient,
@@ -148,4 +149,5 @@ __all__ = [
     "SCOPE_PARTNER_APIKEYS_UPDATE",
     "SCOPE_PARTNER_APIKEYS_DELETE",
     "SCOPE_AUDIT_READ",
+    "SCOPE_PARTNER_UPDATE",
 ]

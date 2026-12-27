@@ -53,6 +53,9 @@ public final class PartnerScope {
     public static final String PARTNER_APIKEYS_UPDATE = "partner-apikeys:update";
     public static final String PARTNER_APIKEYS_DELETE = "partner-apikeys:delete";
 
+    // Partner Profile
+    public static final String PARTNER_UPDATE = "partner:update";
+
     // Audit
     public static final String AUDIT_READ = "audit:read";
 }

@@ -118,6 +118,7 @@ so a freshly-sent document normally reads a non-null `lastRemindedAt` alongside
 
 ## Required TurboPartner Operations
 
+- Partner profile: getPartner, updatePartner (`GET`/`PATCH /partner/{partnerId}`; `displayName: null` clears it and must reach the wire)
 - Organization CRUD: create, list, getDetails, update, delete
 - Organization entitlements: updateEntitlements
 - Organization display preferences: getOrganizationPreferences, updateOrganizationPreferences

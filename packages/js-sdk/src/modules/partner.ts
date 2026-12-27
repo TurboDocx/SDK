@@ -21,11 +21,13 @@ import {
   AddPartnerUserRequest,
   ListPartnerUsersRequest,
   UpdatePartnerUserRequest,
+  UpdatePartnerRequest,
   ListAuditLogsRequest,
   SuccessResponse,
   OrganizationResponse,
   OrganizationListResponse,
   OrganizationDetailResponse,
+  PartnerProfileResponse,
   EntitlementsResponse,
   PartnerOrgPreferences,
   PartnerOrgPreferencesResponse,
@@ -116,6 +118,44 @@ export class TurboPartner {
       this.getClient();
     }
     return this.partnerId;
+  }
+
+  // ============================================
+  // PARTNER PROFILE
+  // ============================================
+
+  /**
+   * Get the partner's own profile
+   *
+   * @returns The partner profile including its customer-facing display name
+   *
+   * @example
+   * ```typescript
+   * const partner = await TurboPartner.getPartner();
+   * console.log(partner.data.displayName);
+   * ```
+   */
+  public static async getPartner(): Promise<PartnerProfileResponse> {
+    const client = this.getClient();
+    const partnerId = this.getPartnerId();
+    return client.get<PartnerProfileResponse>(`/partner/${partnerId}`);
+  }
+
+  /**
+   * Update the partner's own profile
+   *
+   * @param request - The display name to set; null clears it
+   * @returns The updated partner profile
+   *
+   * @example
+   * ```typescript
+   * const partner = await TurboPartner.updatePartner({ displayName: 'Acme' });
+   * ```
+   */
+  public static async updatePartner(request: UpdatePartnerRequest): Promise<PartnerProfileResponse> {
+    const client = this.getClient();
+    const partnerId = this.getPartnerId();
+    return client.patch<PartnerProfileResponse>(`/partner/${partnerId}`, request);
   }
 
   // ============================================

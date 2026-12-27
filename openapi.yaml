@@ -2775,6 +2775,86 @@ paths:
           $ref: '#/components/responses/Conflict'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /partner/{partnerId}:
+    get:
+      tags:
+      - TurboPartner
+      operationId: getPartnerByPartnerId
+      summary: GET /partner/{partnerId}
+      description: Read the partner profile. Requires the org:read or partner:update scope.
+      parameters:
+      - name: partnerId
+        in: path
+        required: true
+        description: Partner identifier (UUID).
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success. data holds id, name and displayName (string or null).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      security:
+      - partnerAuth: []
+    patch:
+      tags:
+      - TurboPartner
+      operationId: patchPartnerByPartnerId
+      summary: PATCH /partner/{partnerId}
+      description: Set or clear the customer-facing partner name. Requires the partner:update scope.
+      parameters:
+      - name: partnerId
+        in: path
+        required: true
+        description: Partner identifier (UUID).
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - displayName
+              properties:
+                displayName:
+                  type: string
+                  nullable: true
+                  maxLength: 100
+                  description: Customer-facing partner name. null or an empty string clears it.
+      responses:
+        '200':
+          description: Success. data holds id, name and displayName (string or null).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      security:
+      - partnerAuth: []
   /partner/{partnerId}/organization:
     post:
       tags:

@@ -41,6 +41,7 @@ SCOPE_PARTNER_APIKEYS_READ = "partner-apikeys:read"
 SCOPE_PARTNER_APIKEYS_UPDATE = "partner-apikeys:update"
 SCOPE_PARTNER_APIKEYS_DELETE = "partner-apikeys:delete"
 SCOPE_AUDIT_READ = "audit:read"
+SCOPE_PARTNER_UPDATE = "partner:update"
 
 
 def _build_query_string(params: Dict[str, Any]) -> str:
@@ -109,6 +110,43 @@ class TurboPartner:
     def _base_path(cls) -> str:
         """Get the base path for partner API endpoints"""
         return f"/partner/{cls._partner_id}"
+
+    # =========================================================================
+    # Partner Profile
+    # =========================================================================
+
+    @classmethod
+    async def get_partner(cls) -> Dict[str, Any]:
+        """
+        Get the partner's own profile
+
+        Returns:
+            Dict with success and data (id, name, displayName)
+        """
+        client = cls._get_client()
+        return await client.get(cls._base_path())
+
+    @classmethod
+    async def update_partner(
+        cls,
+        *,
+        display_name: Optional[str]
+    ) -> Dict[str, Any]:
+        """
+        Update the partner's own profile
+
+        Args:
+            display_name: Customer-facing name shown to managed organizations.
+                Pass None to clear it. The API validates the value.
+
+        Returns:
+            Dict with success and data (id, name, displayName)
+        """
+        client = cls._get_client()
+        return await client.patch(
+            cls._base_path(),
+            data={"displayName": display_name}
+        )
 
     # =========================================================================
     # Organization Management

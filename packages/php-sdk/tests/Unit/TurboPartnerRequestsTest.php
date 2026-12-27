@@ -4,12 +4,23 @@ declare(strict_types=1);
 
 namespace TurboDocx\Tests\Unit;
 
+use GuzzleHttp\Client;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Middleware;
+use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\TestCase;
+use Psr\Http\Message\RequestInterface;
+use ReflectionClass;
+use TurboDocx\Config\PartnerClientConfig;
 use TurboDocx\Exceptions\ValidationException;
+use TurboDocx\HttpClient;
+use TurboDocx\TurboPartner;
 use TurboDocx\Types\Enums\OrgUserRole;
 use TurboDocx\Types\Enums\PartnerScope;
 use TurboDocx\Types\Partner\PartnerPermissions;
 use TurboDocx\Types\Requests\Partner\CreateOrganizationRequest;
+use TurboDocx\Types\Requests\Partner\UpdatePartnerRequest;
 use TurboDocx\Types\Requests\Partner\UpdateOrganizationRequest;
 use TurboDocx\Types\Requests\Partner\UpdateEntitlementsRequest;
 use TurboDocx\Types\Requests\Partner\ListOrganizationsRequest;
@@ -29,6 +40,157 @@ use TurboDocx\Types\Requests\Partner\ListAuditLogsRequest;
 
 final class TurboPartnerRequestsTest extends TestCase
 {
+    private const PARTNER_ID = '11111111-1111-4111-8111-111111111111';
+
+    /** @var array<int, array<string, mixed>> */
+    private array $requestHistory = [];
+
+    protected function setUp(): void
+    {
+        $this->resetPartnerClient();
+        $this->requestHistory = [];
+    }
+
+    protected function tearDown(): void
+    {
+        $this->resetPartnerClient();
+    }
+
+    private function resetPartnerClient(): void
+    {
+        $ref = new ReflectionClass(TurboPartner::class);
+        foreach (['client', 'config'] as $name) {
+            $prop = $ref->getProperty($name);
+            $prop->setAccessible(true);
+            $prop->setValue(null, null);
+        }
+    }
+
+    private function installMockClient(int $status, string $body): void
+    {
+        $config = new PartnerClientConfig(
+            partnerApiKey: 'TDXP-test',
+            partnerId: self::PARTNER_ID,
+            baseUrl: 'http://localhost/',
+        );
+        $http = new HttpClient($config);
+
+        $mock = new MockHandler([new Response($status, [], $body)]);
+        $stack = HandlerStack::create($mock);
+        $stack->push(Middleware::history($this->requestHistory));
+        $guzzle = new Client(['handler' => $stack, 'base_uri' => 'http://localhost/']);
+
+        $httpRef = new ReflectionClass($http);
+        $guzzleProp = $httpRef->getProperty('client');
+        $guzzleProp->setAccessible(true);
+        $guzzleProp->setValue($http, $guzzle);
+
+        $partnerRef = new ReflectionClass(TurboPartner::class);
+        $clientProp = $partnerRef->getProperty('client');
+        $clientProp->setAccessible(true);
+        $clientProp->setValue(null, $http);
+        $configProp = $partnerRef->getProperty('config');
+        $configProp->setAccessible(true);
+        $configProp->setValue(null, $config);
+    }
+
+    private function lastRequest(): RequestInterface
+    {
+        $this->assertNotEmpty($this->requestHistory, 'No HTTP request was captured');
+        return $this->requestHistory[count($this->requestHistory) - 1]['request'];
+    }
+
+    // =============================================
+    // Partner Profile Tests
+    // =============================================
+
+    public function testUpdatePartnerRequestToArray(): void
+    {
+        $request = new UpdatePartnerRequest(displayName: 'Acme');
+
+        $this->assertSame(['displayName' => 'Acme'], $request->toArray());
+    }
+
+    public function testUpdatePartnerRequestToArrayAlwaysEmitsDisplayNameKey(): void
+    {
+        $request = new UpdatePartnerRequest(displayName: null);
+
+        $array = $request->toArray();
+        $this->assertArrayHasKey('displayName', $array);
+        $this->assertNull($array['displayName']);
+    }
+
+    public function testGetPartnerGetsExactPartnerPath(): void
+    {
+        $this->installMockClient(200, json_encode([
+            'success' => true,
+            'data' => [
+                'id' => self::PARTNER_ID,
+                'name' => 'Acme Partner',
+                'displayName' => 'Acme',
+            ],
+        ]) ?: '');
+
+        $result = TurboPartner::getPartner();
+
+        $this->assertTrue($result->success);
+        $this->assertSame(self::PARTNER_ID, $result->data->id);
+        $this->assertSame('Acme Partner', $result->data->name);
+        $this->assertSame('Acme', $result->data->displayName);
+
+        $request = $this->lastRequest();
+        $this->assertSame('GET', $request->getMethod());
+        $this->assertSame('/partner/' . self::PARTNER_ID, $request->getUri()->getPath());
+    }
+
+    public function testUpdatePartnerPatchesExactBody(): void
+    {
+        $this->installMockClient(200, json_encode([
+            'success' => true,
+            'data' => [
+                'id' => self::PARTNER_ID,
+                'name' => 'Acme Partner',
+                'displayName' => 'Acme',
+            ],
+        ]) ?: '');
+
+        $result = TurboPartner::updatePartner(new UpdatePartnerRequest('Acme'));
+
+        $this->assertSame('Acme', $result->data->displayName);
+
+        $request = $this->lastRequest();
+        $this->assertSame('PATCH', $request->getMethod());
+        $this->assertSame('/partner/' . self::PARTNER_ID, $request->getUri()->getPath());
+        $this->assertSame('{"displayName":"Acme"}', (string) $request->getBody());
+    }
+
+    public function testUpdatePartnerClearingSendsNullDisplayName(): void
+    {
+        $this->installMockClient(200, json_encode([
+            'success' => true,
+            'data' => [
+                'id' => self::PARTNER_ID,
+                'name' => 'Acme Partner',
+                'displayName' => null,
+            ],
+        ]) ?: '');
+
+        $result = TurboPartner::updatePartner(new UpdatePartnerRequest(null));
+
+        $this->assertNull($result->data->displayName);
+
+        $request = $this->lastRequest();
+        $this->assertSame('PATCH', $request->getMethod());
+        $this->assertSame('/partner/' . self::PARTNER_ID, $request->getUri()->getPath());
+        $this->assertSame('{"displayName":null}', (string) $request->getBody());
+        $this->assertStringContainsString('"displayName":null', (string) $request->getBody());
+    }
+
+    public function testPartnerScopeUpdateConstant(): void
+    {
+        $this->assertSame('partner:update', PartnerScope::PARTNER_UPDATE->value);
+    }
+
     // =============================================
     // CreateOrganizationRequest Tests
     // =============================================

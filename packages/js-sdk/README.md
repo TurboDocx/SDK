@@ -470,6 +470,19 @@ TURBODOCX_PARTNER_API_KEY=TDXP-your-partner-api-key
 TURBODOCX_PARTNER_ID=your-partner-uuid
 ```
 
+#### Partner Profile
+
+```typescript
+// Read the partner's own profile ('org:read' or 'partner:update' scope)
+const profile = await TurboPartner.getPartner();
+console.log(profile.data.name, profile.data.displayName);
+
+// Update the customer-facing display name ('partner:update' scope)
+// Pass null (or '') to clear it, max 100 characters.
+const updated = await TurboPartner.updatePartner({ displayName: 'Acme' });
+await TurboPartner.updatePartner({ displayName: null });
+```
+
 #### Organization Management
 
 ```typescript

@@ -42,6 +42,9 @@ enum PartnerScope: string
     case PARTNER_APIKEYS_UPDATE = 'partner-apikeys:update';
     case PARTNER_APIKEYS_DELETE = 'partner-apikeys:delete';
 
+    // Partner Profile
+    case PARTNER_UPDATE = 'partner:update';
+
     // Audit logs
     case AUDIT_READ = 'audit:read';
 

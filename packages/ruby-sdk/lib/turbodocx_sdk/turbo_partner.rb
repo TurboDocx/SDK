@@ -29,6 +29,36 @@ module TurboDocxSdk
       end
 
       # ============================================
+      # PARTNER PROFILE
+      # ============================================
+
+      # Get the partner's own profile.
+      #
+      # @return [Hash] partner profile (includes +data.displayName+, which may be null)
+      # @raise [AuthenticationError] on invalid credentials
+      # @raise [NetworkError] on connection failure
+      def get_partner
+        client = get_client
+        client.get("/partner/#{partner_id}")
+      end
+
+      # Update the partner's own profile.
+      #
+      # Pass +displayName+ verbatim (camelCase): it is the API contract, not a
+      # Ruby name. Set it to +nil+ or +""+ to clear the customer-facing name.
+      # The API validates the value (for example, max 100 characters).
+      #
+      # @param request [Hash] +"displayName"+ (String or nil)
+      # @return [Hash] the updated partner profile
+      # @raise [ValidationError] on invalid request data
+      # @raise [AuthenticationError] on invalid credentials
+      # @raise [NetworkError] on connection failure
+      def update_partner(request)
+        client = get_client
+        client.patch("/partner/#{partner_id}", request)
+      end
+
+      # ============================================
       # ORGANIZATION MANAGEMENT
       # ============================================
 

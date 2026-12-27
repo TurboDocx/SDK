@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace TurboDocx\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
+use TurboDocx\Types\Responses\Partner\PartnerProfileResponse;
 use TurboDocx\Types\Responses\Partner\OrganizationResponse;
 use TurboDocx\Types\Responses\Partner\OrganizationListResponse;
 use TurboDocx\Types\Responses\Partner\OrganizationDetailResponse;
@@ -22,6 +23,64 @@ use TurboDocx\Types\Responses\Partner\SuccessResponse;
 
 final class TurboPartnerResponsesTest extends TestCase
 {
+    // =============================================
+    // PartnerProfileResponse Tests
+    // =============================================
+
+    public function testPartnerProfileResponseFromArray(): void
+    {
+        $data = [
+            'success' => true,
+            'data' => [
+                'id' => '12345678-1234-1234-1234-123456789012',
+                'name' => 'Acme Partner',
+                'displayName' => 'Acme',
+            ],
+        ];
+
+        $response = PartnerProfileResponse::fromArray($data);
+
+        $this->assertTrue($response->success);
+        $this->assertSame('12345678-1234-1234-1234-123456789012', $response->data->id);
+        $this->assertSame('Acme Partner', $response->data->name);
+        $this->assertSame('Acme', $response->data->displayName);
+    }
+
+    public function testPartnerProfileResponseParsesNullDisplayName(): void
+    {
+        $data = [
+            'success' => true,
+            'data' => [
+                'id' => '12345678-1234-1234-1234-123456789012',
+                'name' => 'Acme Partner',
+                'displayName' => null,
+            ],
+        ];
+
+        $response = PartnerProfileResponse::fromArray($data);
+
+        $this->assertTrue($response->success);
+        $this->assertNull($response->data->displayName);
+    }
+
+    public function testPartnerProfileResponseJsonSerialize(): void
+    {
+        $response = PartnerProfileResponse::fromArray([
+            'success' => true,
+            'data' => [
+                'id' => '12345678-1234-1234-1234-123456789012',
+                'name' => 'Acme Partner',
+                'displayName' => 'Acme',
+            ],
+        ]);
+        $json = json_encode($response);
+
+        $this->assertIsString($json);
+        $decoded = json_decode($json, true);
+        $this->assertTrue($decoded['success']);
+        $this->assertSame('Acme', $decoded['data']['displayName']);
+    }
+
     // =============================================
     // OrganizationResponse Tests
     // =============================================

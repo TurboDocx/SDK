@@ -1,9 +1,11 @@
 package com.turbodocx;
 
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.turbodocx.models.PartnerOrgPreferences;
 import com.turbodocx.models.PartnerOrgPreferencesResponse;
+import com.turbodocx.models.PartnerProfileResponse;
 
 import java.io.IOException;
 import java.net.URLEncoder;
@@ -17,6 +19,7 @@ import java.util.Map;
  *
  * <p>Provides partner-level management for multi-tenant applications:</p>
  * <ul>
+ *   <li>Partner profile (read and update display name)</li>
  *   <li>Organization management (CRUD, entitlements)</li>
  *   <li>Organization user management</li>
  *   <li>Organization API key management</li>
@@ -33,6 +36,9 @@ public final class TurboPartner {
     private final PartnerHttpClient httpClient;
     private final String partnerId;
     private final Gson gson = new Gson();
+    // Emits explicit nulls for the partner profile update body only, so clearing displayName
+    // sends {"displayName":null} instead of {}. Not used by any other partner call.
+    private static final Gson NULL_PRESERVING_GSON = new GsonBuilder().serializeNulls().create();
 
     TurboPartner(PartnerHttpClient httpClient, String partnerId) {
         this.httpClient = httpClient;
@@ -41,6 +47,42 @@ public final class TurboPartner {
 
     private String basePath() {
         return "/partner/" + partnerId;
+    }
+
+    // =========================================================================
+    // Partner Profile
+    // =========================================================================
+
+    /**
+     * Get the partner's own profile.
+     *
+     * <p>Requires the {@code org:read} or {@code partner:update} scope.</p>
+     *
+     * @return the partner profile ({@code success}, {@code data} with id, name, displayName)
+     * @throws IOException if the request fails
+     */
+    public PartnerProfileResponse getPartner() throws IOException {
+        JsonObject response = httpClient.get(basePath());
+        return gson.fromJson(response, PartnerProfileResponse.class);
+    }
+
+    /**
+     * Update the partner's own profile.
+     *
+     * <p>{@code displayName} is the customer-facing name shown to organizations the
+     * partner manages. Pass null (or an empty string) to clear it. The API validates
+     * the value (maximum 100 characters). Requires the {@code partner:update} scope.</p>
+     *
+     * @param displayName New display name, or null to clear it
+     * @return the updated partner profile
+     * @throws IOException if the request fails
+     */
+    public PartnerProfileResponse updatePartner(String displayName) throws IOException {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("displayName", displayName);
+        String jsonBody = NULL_PRESERVING_GSON.toJson(body);
+        JsonObject response = httpClient.patchRawJson(basePath(), jsonBody);
+        return gson.fromJson(response, PartnerProfileResponse.class);
     }
 
     // =========================================================================

@@ -20,6 +20,7 @@ use TurboDocx\Types\Requests\Partner\UpdateEntitlementsRequest;
 use TurboDocx\Types\Requests\Partner\UpdateOrgApiKeyRequest;
 use TurboDocx\Types\Requests\Partner\UpdateOrganizationRequest;
 use TurboDocx\Types\Requests\Partner\UpdatePartnerApiKeyRequest;
+use TurboDocx\Types\Requests\Partner\UpdatePartnerRequest;
 use TurboDocx\Types\Requests\Partner\UpdatePartnerUserRequest;
 use TurboDocx\Types\Requests\Partner\UpdateOrgUserRequest;
 use TurboDocx\Types\Responses\Partner\AuditLogListResponse;
@@ -34,6 +35,7 @@ use TurboDocx\Types\Responses\Partner\OrgUserListResponse;
 use TurboDocx\Types\Responses\Partner\OrgUserResponse;
 use TurboDocx\Types\Responses\Partner\PartnerApiKeyListResponse;
 use TurboDocx\Types\Responses\Partner\PartnerApiKeyResponse;
+use TurboDocx\Types\Responses\Partner\PartnerProfileResponse;
 use TurboDocx\Types\Responses\Partner\PartnerUserListResponse;
 use TurboDocx\Types\Responses\Partner\PartnerUserResponse;
 use TurboDocx\Types\Responses\Partner\SuccessResponse;
@@ -99,6 +101,39 @@ final class TurboPartner
             self::$client = new HttpClient(self::$config);
         }
         return self::$config->partnerId;
+    }
+
+    // ==================== Partner Profile ====================
+
+    /**
+     * Get the partner's own profile
+     *
+     * @return PartnerProfileResponse
+     */
+    public static function getPartner(): PartnerProfileResponse
+    {
+        $client = self::getClient();
+        $partnerId = self::getPartnerId();
+        $response = $client->get("/partner/{$partnerId}");
+        return PartnerProfileResponse::fromArray($response);
+    }
+
+    /**
+     * Update the partner's own profile
+     *
+     * @param UpdatePartnerRequest $request The display name to set; null clears it
+     * @return PartnerProfileResponse
+     */
+    public static function updatePartner(
+        UpdatePartnerRequest $request
+    ): PartnerProfileResponse {
+        $client = self::getClient();
+        $partnerId = self::getPartnerId();
+        $response = $client->patch(
+            "/partner/{$partnerId}",
+            $request->toArray()
+        );
+        return PartnerProfileResponse::fromArray($response);
     }
 
     // ==================== Organization Management ====================

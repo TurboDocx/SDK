@@ -974,6 +974,21 @@ TURBODOCX_PARTNER_ID=your-partner-uuid
 TURBODOCX_BASE_URL=https://api.turbodocx.com
 ```
 
+### Partner Profile
+
+```php
+use TurboDocx\Types\Requests\Partner\UpdatePartnerRequest;
+
+// Read the partner's own profile ('org:read' or 'partner:update' scope)
+$profile = TurboPartner::getPartner();
+echo "{$profile->data->name}: {$profile->data->displayName}\n";
+
+// Update the customer-facing display name ('partner:update' scope)
+// Pass null (or '') to clear it, max 100 characters.
+$updated = TurboPartner::updatePartner(new UpdatePartnerRequest(displayName: 'Acme'));
+$cleared = TurboPartner::updatePartner(new UpdatePartnerRequest(displayName: null));
+```
+
 ### Organization Management
 
 #### `createOrganization()`

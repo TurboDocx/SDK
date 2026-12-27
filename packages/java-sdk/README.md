@@ -593,7 +593,7 @@ The audit trail includes a cryptographic hash chain for tamper-evidence verifica
 
 ## TurboPartner (Partner API)
 
-The `TurboPartner` module provides partner portal operations for managing organizations, users, API keys, and audit logs.
+The `TurboPartner` module provides partner portal operations for managing the partner profile, organizations, users, API keys, and audit logs.
 
 ### Configuration
 
@@ -602,6 +602,7 @@ import com.turbodocx.TurboPartnerClient;
 import com.turbodocx.PartnerScope;
 import com.turbodocx.models.PartnerOrgPreferences;
 import com.turbodocx.models.PartnerOrgPreferencesResponse;
+import com.turbodocx.models.PartnerProfileResponse;
 import com.google.gson.JsonObject;
 
 TurboPartnerClient client = new TurboPartnerClient.Builder()
@@ -615,6 +616,19 @@ TurboPartnerClient client = new TurboPartnerClient.Builder()
 ```bash
 export TURBODOCX_PARTNER_API_KEY=TDXP-your-partner-api-key
 export TURBODOCX_PARTNER_ID=your-partner-uuid
+```
+
+### Partner Profile
+
+```java
+// Read the partner's own profile ('org:read' or 'partner:update' scope)
+PartnerProfileResponse profile = client.turboPartner().getPartner();
+System.out.println(profile.getData().getName() + ": " + profile.getData().getDisplayName());
+
+// Update the customer-facing display name ('partner:update' scope)
+// Pass null (or "") to clear it, max 100 characters.
+PartnerProfileResponse updated = client.turboPartner().updatePartner("Acme");
+PartnerProfileResponse cleared = client.turboPartner().updatePartner(null);
 ```
 
 ### Organization Management
@@ -824,12 +838,14 @@ for (int i = 0; i < results.size(); i++) {
 | `partner-users:read` | View partner portal users |
 | `partner-users:update` | Update partner portal users |
 | `partner-users:delete` | Remove partner portal users |
+| `partner:update` | Update the partner's own profile (also allows reading it) |
 | `audit:read` | View audit logs |
 
-### All 25 Methods
+### All 29 Methods
 
 | Category | Method |
 |:---------|:-------|
+| **Partner Profile** | `getPartner()`, `updatePartner()` |
 | **Organizations** | `createOrganization()`, `listOrganizations()`, `getOrganizationDetails()`, `updateOrganizationInfo()`, `deleteOrganization()`, `updateOrganizationEntitlements()` |
 | **Org display preferences** | `getOrganizationPreferences()`, `updateOrganizationPreferences()` |
 | **Org Users** | `addUserToOrganization()`, `listOrganizationUsers()`, `updateOrganizationUserRole()`, `removeUserFromOrganization()`, `resendOrganizationInvitationToUser()` |

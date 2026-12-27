@@ -19,6 +19,9 @@ import type {
   CreateOrganizationRequest,
   PartnerPermissions,
   Features,
+  PartnerScope,
+  PartnerProfileResponse,
+  UpdatePartnerRequest,
 } from "../src/types/partner";
 
 // Mock the HttpClient
@@ -76,6 +79,73 @@ describe("TurboPartner Module", () => {
         baseUrl: "https://custom-api.example.com",
         skipSenderValidation: true,
       });
+    });
+  });
+
+  // ============================================
+  // PARTNER PROFILE
+  // ============================================
+
+  describe("Partner Profile", () => {
+    const profile = (displayName: string | null): PartnerProfileResponse => ({
+      success: true,
+      data: { id: PARTNER_ID, name: "Acme Partner", displayName },
+    });
+
+    it("should GET exactly /partner/{partnerId} with no trailing segment", async () => {
+      const get = jest.spyOn(MockedHttpClient.prototype, "get").mockResolvedValue(profile("Acme"));
+      setup();
+
+      const result = await TurboPartner.getPartner();
+
+      expect(result).toStrictEqual(profile("Acme"));
+      expect(get).toHaveBeenCalledWith(`/partner/${PARTNER_ID}`);
+    });
+
+    it("should parse a response with displayName null", async () => {
+      jest.spyOn(MockedHttpClient.prototype, "get").mockResolvedValue(profile(null));
+      setup();
+
+      const result = await TurboPartner.getPartner();
+
+      expect(result.data.displayName).toBeNull();
+    });
+
+    it("should PATCH exactly {\"displayName\":\"Acme\"}", async () => {
+      const patch = jest.spyOn(MockedHttpClient.prototype, "patch").mockResolvedValue(profile("Acme"));
+      setup();
+
+      const request: UpdatePartnerRequest = { displayName: "Acme" };
+      const result = await TurboPartner.updatePartner(request);
+
+      expect(result.data.displayName).toBe("Acme");
+      expect(patch).toHaveBeenCalledWith(`/partner/${PARTNER_ID}`, { displayName: "Acme" });
+    });
+
+    it("should send a raw body that literally contains \"displayName\":null when clearing", async () => {
+      const { HttpClient: RealHttpClient } = jest.requireActual<{ HttpClient: typeof HttpClient }>("../src/http");
+      const response = Response.json(profile(null));
+      const fetchSpy = jest.spyOn(globalThis, "fetch").mockResolvedValue(response);
+      setup();
+      (TurboPartner as unknown as { client: HttpClient }).client = new RealHttpClient({
+        apiKey: PARTNER_API_KEY,
+        baseUrl: "https://api.example.com",
+        skipSenderValidation: true,
+      });
+
+      const result = await TurboPartner.updatePartner({ displayName: null });
+
+      expect(result.data.displayName).toBeNull();
+      expect(fetchSpy).toHaveBeenCalledWith(
+        `https://api.example.com/partner/${PARTNER_ID}`,
+        expect.objectContaining({ method: "PATCH", body: "{\"displayName\":null}" })
+      );
+      fetchSpy.mockRestore();
+    });
+
+    it("should define the partner:update scope", () => {
+      const scope: PartnerScope = "partner:update";
+      expect(scope).toBe("partner:update");
     });
   });
 

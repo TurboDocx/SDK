@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.turbodocx.models.PartnerOrgPreferences;
 import com.turbodocx.models.PartnerOrgPreferencesResponse;
+import com.turbodocx.models.PartnerProfileResponse;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
 import okhttp3.mockwebserver.RecordedRequest;
@@ -17,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * TurboPartner Module Tests
  *
- * Tests for all 25 partner management methods plus configuration.
+ * Tests for all 29 partner management methods plus configuration.
  */
 class TurboPartnerTest {
 
@@ -192,6 +193,87 @@ class TurboPartnerTest {
         assertTrue(
                 request.getHeader("Content-Type").startsWith("application/json"),
                 "got " + request.getHeader("Content-Type"));
+    }
+
+    // ============================================
+    // Partner Profile Tests
+    // ============================================
+
+    @Test
+    @DisplayName("should GET exactly /partner/{partnerId} with no trailing segment")
+    void getPartner() throws Exception {
+        enqueueSuccess(Map.of("success", true, "data",
+                Map.of("id", PARTNER_ID, "name", "Acme Partner", "displayName", "Acme")));
+
+        PartnerProfileResponse result = client.turboPartner().getPartner();
+
+        assertTrue(result.isSuccess());
+        assertEquals(PARTNER_ID, result.getData().getId());
+        assertEquals("Acme Partner", result.getData().getName());
+        assertEquals("Acme", result.getData().getDisplayName());
+
+        RecordedRequest request = server.takeRequest();
+        assertEquals("GET", request.getMethod());
+        assertEquals("/partner/" + PARTNER_ID, request.getPath());
+    }
+
+    @Test
+    @DisplayName("should parse a partner profile response with displayName null")
+    void getPartnerParsesNullDisplayName() throws Exception {
+        server.enqueue(new MockResponse()
+                .setResponseCode(200)
+                .setHeader("Content-Type", "application/json")
+                .setBody("{\"success\":true,\"data\":{\"id\":\"" + PARTNER_ID
+                        + "\",\"name\":\"Acme Partner\",\"displayName\":null}}"));
+
+        PartnerProfileResponse result = client.turboPartner().getPartner();
+
+        assertTrue(result.isSuccess());
+        assertEquals(PARTNER_ID, result.getData().getId());
+        assertEquals("Acme Partner", result.getData().getName());
+        assertNull(result.getData().getDisplayName());
+
+        RecordedRequest request = server.takeRequest();
+        assertEquals("GET", request.getMethod());
+        assertEquals("/partner/" + PARTNER_ID, request.getPath());
+    }
+
+    @Test
+    @DisplayName("should PATCH partner profile with exactly {\"displayName\":\"Acme\"}")
+    void updatePartnerDisplayName() throws Exception {
+        enqueueSuccess(Map.of("success", true, "data",
+                Map.of("id", PARTNER_ID, "name", "Acme Partner", "displayName", "Acme")));
+
+        PartnerProfileResponse result = client.turboPartner().updatePartner("Acme");
+
+        assertTrue(result.isSuccess());
+        assertEquals("Acme", result.getData().getDisplayName());
+
+        RecordedRequest request = server.takeRequest();
+        assertEquals("PATCH", request.getMethod());
+        assertEquals("/partner/" + PARTNER_ID, request.getPath());
+        assertEquals("{\"displayName\":\"Acme\"}", request.getBody().readUtf8());
+    }
+
+    @Test
+    @DisplayName("should PATCH partner profile with a raw body containing displayName:null when clearing")
+    void updatePartnerClearsDisplayName() throws Exception {
+        server.enqueue(new MockResponse()
+                .setResponseCode(200)
+                .setHeader("Content-Type", "application/json")
+                .setBody("{\"success\":true,\"data\":{\"id\":\"" + PARTNER_ID
+                        + "\",\"name\":\"Acme Partner\",\"displayName\":null}}"));
+
+        PartnerProfileResponse result = client.turboPartner().updatePartner(null);
+
+        assertTrue(result.isSuccess());
+        assertNull(result.getData().getDisplayName());
+
+        RecordedRequest request = server.takeRequest();
+        assertEquals("PATCH", request.getMethod());
+        assertEquals("/partner/" + PARTNER_ID, request.getPath());
+        String body = request.getBody().readUtf8();
+        assertTrue(body.contains("\"displayName\":null"), "got " + body);
     }
 
     // ============================================
@@ -803,6 +885,7 @@ class TurboPartnerTest {
         assertEquals("partner-apikeys:read", PartnerScope.PARTNER_APIKEYS_READ);
         assertEquals("partner-apikeys:update", PartnerScope.PARTNER_APIKEYS_UPDATE);
         assertEquals("partner-apikeys:delete", PartnerScope.PARTNER_APIKEYS_DELETE);
+        assertEquals("partner:update", PartnerScope.PARTNER_UPDATE);
         assertEquals("audit:read", PartnerScope.AUDIT_READ);
     }
 

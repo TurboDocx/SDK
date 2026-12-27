@@ -479,6 +479,19 @@ TurboPartner.configure(
 )
 ```
 
+#### Partner Profile
+
+```python
+# Read the partner's own profile ('org:read' or 'partner:update' scope)
+profile = await TurboPartner.get_partner()
+print(profile["data"]["name"], profile["data"]["displayName"])
+
+# Update the customer-facing display name ('partner:update' scope)
+# Pass None (or "") to clear it, max 100 characters.
+updated = await TurboPartner.update_partner(display_name="Acme")
+await TurboPartner.update_partner(display_name=None)
+```
+
 #### Organization Management
 
 ```python
@@ -570,10 +583,11 @@ await TurboPartner.add_user_to_partner_portal(
 logs = await TurboPartner.get_partner_audit_logs(limit=10)
 ```
 
-#### All 25 Methods
+#### All 29 Methods
 
 | Category | Method |
 |:---------|:-------|
+| **Partner Profile** | `get_partner()`, `update_partner()` |
 | **Organizations** | `create_organization()`, `list_organizations()`, `get_organization_details()`, `update_organization_info()`, `delete_organization()`, `update_organization_entitlements()` |
 | **Org display preferences** | `get_organization_preferences()`, `update_organization_preferences()` |
 | **Org Users** | `add_user_to_organization()`, `list_organization_users()`, `update_organization_user_role()`, `remove_user_from_organization()`, `resend_organization_invitation_to_user()` |
