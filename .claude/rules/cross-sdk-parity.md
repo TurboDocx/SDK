@@ -142,9 +142,12 @@ so a freshly-sent document normally reads a non-null `lastRemindedAt` alongside
 | listWebhookDeliveries | `listWebhookDeliveries()` | `list_webhook_deliveries()` | `ListWebhookDeliveries()` | `listWebhookDeliveries()` | `listWebhookDeliveries()` | `list_webhook_deliveries()` |
 | replayWebhookDelivery | `replayWebhookDelivery()` | `replay_webhook_delivery()` | `ReplayWebhookDelivery()` | `replayWebhookDelivery()` | `replayWebhookDelivery()` | `replay_webhook_delivery()` |
 | getWebhookStats | `getWebhookStats()` | `get_webhook_stats()` | `GetWebhookStats()` | `getWebhookStats()` | `getWebhookStats()` | `get_webhook_stats()` |
+| listWebhookEvents | `listWebhookEvents()` | `list_webhook_events()` | `ListWebhookEvents()` | `listWebhookEvents()` | `listWebhookEvents()` | `list_webhook_events()` |
 | verifyWebhookSignature (free function helper) | `verifyWebhookSignature()` | `verify_webhook_signature()` | `VerifyWebhookSignature()` | `verifyWebhookSignature()` | `WebhookSignatureVerifier.verify()` | `TurboDocxSdk.verify_webhook_signature` |
 
 **Notes:**
+- `createWebhook` / `updateWebhook` take an optional `legacyFormat` (`legacy_format` in Py/Ruby, `LegacyFormat` in Go): `true` = v1 payloads, `false` = v2. Presence is null-checked, never truthiness, and the key is never sent unless the caller set it, because an API that does not know it rejects the request with a 400. The API default on create is v1.
+- `listWebhookEvents` calls `GET /api/webhooks/events` and returns the `products` array.
 - All TurboWebhooks methods require an **administrator** TDX- key (the backend route gate is `requireOrgRole(administrator)`).
 - **No `listWebhooks` by design.** The SDK is locked to a single fixed-name webhook per org (`signature`) so it stays in sync with the UI's Signature Webhooks settings page. A list method would either return `[]` / `[the-one-webhook]` (useless) or surface webhooks the SDK can't act on (the other methods are hardcoded to `/api/webhooks/signature`). Users who need multi-webhook management call the REST API directly.
 - `verifyWebhookSignature` is a free function, not a method on `TurboWebhooks` — it has no `apiKey` / `orgId` dependency and is used by webhook *receivers*.

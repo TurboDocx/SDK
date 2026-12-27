@@ -485,3 +485,77 @@ func TestCreateWebhookAcceptsRawEventStrings(t *testing.T) {
 
 	assert.Equal(t, []interface{}{"signature.document.some_future_event"}, body["events"])
 }
+
+// recordingServer answers every request with response and records the last path and JSON body.
+func recordingServer(t *testing.T, response string, path *string, body *map[string]interface{}) *WebhooksClient {
+	t.Helper()
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		*path = r.URL.Path
+		*body = nil
+		raw, _ := io.ReadAll(r.Body)
+		_ = json.Unmarshal(raw, body)
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(response))
+	}))
+	t.Cleanup(server.Close)
+	return newTestWebhooksClient(t, server.URL)
+}
+
+func TestWebhookLegacyFormat(t *testing.T) {
+	ctx := context.Background()
+	no, yes := false, true
+
+	for _, tc := range []struct {
+		name  string
+		value *bool
+	}{{"unset", nil}, {"v2", &no}, {"v1", &yes}} {
+		t.Run(tc.name, func(t *testing.T) {
+			var path string
+			var body map[string]interface{}
+			client := recordingServer(t, `{"data":{"id":"wh-1"},"message":"ok"}`, &path, &body)
+			check := func() {
+				got, present := body["legacyFormat"]
+				assert.Equal(t, tc.value != nil, present)
+				if tc.value != nil {
+					assert.Equal(t, *tc.value, got)
+				}
+			}
+
+			_, err := client.CreateWebhook(ctx, CreateWebhookRequest{
+				URLs:         []string{"https://example.com/hook"},
+				Events:       []string{"quote.accepted"},
+				LegacyFormat: tc.value,
+			})
+			require.NoError(t, err)
+			check()
+
+			_, err = client.UpdateWebhook(ctx, UpdateWebhookRequest{LegacyFormat: tc.value})
+			require.NoError(t, err)
+			check()
+		})
+	}
+
+	t.Run("is read back", func(t *testing.T) {
+		var path string
+		var body map[string]interface{}
+		client := recordingServer(t, `{"data":{"legacyFormat":false}}`, &path, &body)
+
+		webhook, err := client.GetWebhook(ctx)
+		require.NoError(t, err)
+		assert.Equal(t, false, webhook["legacyFormat"])
+	})
+}
+
+func TestListWebhookEvents(t *testing.T) {
+	var path string
+	var body map[string]interface{}
+	client := recordingServer(t,
+		`{"data":{"products":[{"key":"turboquote","label":"TurboQuote","events":[{"name":"quote.accepted","adminOnly":false}]}]}}`,
+		&path, &body)
+
+	products, err := client.ListWebhookEvents(context.Background())
+	require.NoError(t, err)
+	assert.Equal(t, "/api/webhooks/events", path)
+	require.Len(t, products, 1)
+	assert.Equal(t, "turboquote", products[0]["key"])
+}

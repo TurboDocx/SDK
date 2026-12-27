@@ -107,20 +107,26 @@ final class TurboWebhooks
      * @param array<int, string> $events Event types, min 1. Prefer the
      *        {@see \TurboDocx\Types\Enums\WebhookEvent} enum
      *        (`WebhookEvent::COMPLETED->value`, or `WebhookEvent::all()` for every
-     *        event) over raw strings. Raw strings still work, so new backend
+     *        signature event) over raw strings. Raw strings still work, so new backend
      *        events need no SDK bump.
+     * @param bool|null $legacyFormat false for v2 (camelCase) payloads. Leave
+     *        null for the API default, v1.
      * @return array<string, mixed> {id: string, secret: string}
      * @throws \TurboDocx\Exceptions\ConflictException HTTP 409 when the
      *         signature webhook already exists. Update or delete the existing
      *         webhook before retrying.
      */
-    public static function createWebhook(array $urls, array $events): array
+    public static function createWebhook(array $urls, array $events, ?bool $legacyFormat = null): array
     {
-        $envelope = self::getClient()->post('/api/webhooks', [
+        $body = [
             'name' => self::SIGNATURE_NAME,
             'urls' => $urls,
             'events' => $events,
-        ]);
+        ];
+        if ($legacyFormat !== null) {
+            $body['legacyFormat'] = $legacyFormat;
+        }
+        $envelope = self::getClient()->post('/api/webhooks', $body);
         return $envelope['data'];
     }
 
@@ -136,6 +142,18 @@ final class TurboWebhooks
     }
 
     /**
+     * List every webhook event, grouped by product. Each event has `name` (v2),
+     * `legacyName` (v1), `label`, `description`, `adminOnly` and `availability`.
+     * Only "live" events can be subscribed to.
+     *
+     * @return array<int, array<string, mixed>> Products: {key, label, events}
+     */
+    public static function listWebhookEvents(): array
+    {
+        return self::getClient()->get('/api/webhooks/events')['products'];
+    }
+
+    /**
      * Patch one or more fields on the signature webhook. Renaming is not
      * supported — the SDK manages a fixed name.
      *
@@ -145,6 +163,7 @@ final class TurboWebhooks
      *
      * @param array<int, string>|null $urls Min 1, max 10 when provided; null to omit
      * @param array<int, string>|null $events Min 1 when provided; null to omit
+     * @param bool|null $legacyFormat Payload version: true = v1, false = v2; null keeps it
      * @return array<string, mixed>
      * @throws \TurboDocx\Exceptions\ConflictException HTTP 409 when the patch
      *         would collide with an existing webhook name.
@@ -153,12 +172,14 @@ final class TurboWebhooks
         ?array $urls = null,
         ?array $events = null,
         ?bool $isActive = null,
+        ?bool $legacyFormat = null,
     ): array {
         $body = array_filter(
             [
                 'urls' => $urls,
                 'events' => $events,
                 'isActive' => $isActive,
+                'legacyFormat' => $legacyFormat,
             ],
             fn($v) => $v !== null,
         );

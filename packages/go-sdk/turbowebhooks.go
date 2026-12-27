@@ -80,10 +80,13 @@ func NewWebhooksClientWithConfig(config ClientConfig) (*WebhooksClient, error) {
 //
 // Events stays []string so raw strings keep working, but prefer the typed
 // WebhookEvent constants via WebhookEventStrings — see webhook_events.go for
-// all 7 events and what each fires on.
+// the signature events. ListWebhookEvents returns the events of every product.
 type CreateWebhookRequest struct {
 	URLs   []string `json:"urls"`   // HTTPS only (HTTP is a 400); min 1, max 10
 	Events []string `json:"events"` // min 1; see WebhookEventStrings + AllWebhookEvents
+	// LegacyFormat picks the payload version: false = v2 (camelCase). Nil leaves
+	// it to the API default, v1.
+	LegacyFormat *bool `json:"legacyFormat,omitempty"`
 }
 
 // CreateWebhookResponse is the data unwrapped from the create envelope.
@@ -108,6 +111,9 @@ func (c *WebhooksClient) CreateWebhook(ctx context.Context, req CreateWebhookReq
 		"urls":   req.URLs,
 		"events": req.Events,
 	}
+	if req.LegacyFormat != nil {
+		body["legacyFormat"] = *req.LegacyFormat
+	}
 	var envelope createWebhookEnvelope
 	if err := c.http.Post(ctx, "/api/webhooks", body, &envelope); err != nil {
 		return nil, err
@@ -126,6 +132,20 @@ func (c *WebhooksClient) GetWebhook(ctx context.Context) (map[string]interface{}
 	return result, nil
 }
 
+// ListWebhookEvents lists every webhook event, grouped by product. Each product
+// has "key", "label" and "events"; each event has "name" (v2), "legacyName"
+// (v1), "label", "description", "adminOnly" and "availability". Only "live"
+// events can be subscribed to.
+func (c *WebhooksClient) ListWebhookEvents(ctx context.Context) ([]map[string]interface{}, error) {
+	var catalog struct {
+		Products []map[string]interface{} `json:"products"`
+	}
+	if err := c.http.Get(ctx, "/api/webhooks/events", &catalog); err != nil {
+		return nil, err
+	}
+	return catalog.Products, nil
+}
+
 // UpdateWebhookRequest contains the fields that can be patched on the
 // signature webhook. Renaming is not supported — the SDK manages a fixed name.
 // Use a pointer or nil to leave a field unchanged.
@@ -137,6 +157,8 @@ type UpdateWebhookRequest struct {
 	URLs     []string `json:"urls,omitempty"`   // nil to leave unchanged; otherwise min 1, max 10
 	Events   []string `json:"events,omitempty"` // nil to leave unchanged; otherwise min 1
 	IsActive *bool    `json:"isActive,omitempty"`
+	// LegacyFormat sets the payload version (true = v1, false = v2); nil keeps it.
+	LegacyFormat *bool `json:"legacyFormat,omitempty"`
 }
 
 // UpdateWebhook patches one or more fields on the signature webhook.

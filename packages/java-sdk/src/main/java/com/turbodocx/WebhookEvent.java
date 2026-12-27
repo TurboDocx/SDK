@@ -17,7 +17,7 @@ import java.util.List;
  *     List.of("https://your-server.example.com/webhooks/turbodocx"),
  *     List.of(WebhookEvent.RECIPIENT_SIGNED.getValue(), WebhookEvent.COMPLETED.getValue()));
  *
- * // ...or subscribe to everything:
+ * // ...or subscribe to every signature event:
  * webhooks.createWebhook(urls, WebhookEvent.allValues());
  * }</pre>
  *

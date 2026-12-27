@@ -725,3 +725,69 @@ class TestWebhookEventConstants:
                 "events": ["signature.document.some_future_event"],
             },
         )
+
+
+# ============================================
+# PAYLOAD VERSIONS + EVENT CATALOG
+# ============================================
+
+
+class TestPayloadVersions:
+    URLS = ["https://example.com/hook"]
+    EVENTS = ["quote.accepted"]
+
+    def setup_method(self):
+        _reset()
+
+    @staticmethod
+    def _mock_client():
+        client = MagicMock()
+        client.post = AsyncMock(return_value={"data": {"id": "wh_1", "secret": "s"}})
+        client.patch = AsyncMock(return_value={"data": {}})
+        return client
+
+    @pytest.mark.asyncio
+    async def test_omits_legacy_format_when_unset(self):
+        client = self._mock_client()
+        with patch.object(TurboWebhooks, "_get_client", return_value=client):
+            await TurboWebhooks.create_webhook(urls=self.URLS, events=self.EVENTS)
+            await TurboWebhooks.update_webhook(is_active=True)
+
+        assert "legacyFormat" not in client.post.call_args.kwargs["data"]
+        assert "legacyFormat" not in client.patch.call_args.kwargs["data"]
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("legacy_format", [False, True])
+    async def test_sends_legacy_format_when_set(self, legacy_format):
+        client = self._mock_client()
+        with patch.object(TurboWebhooks, "_get_client", return_value=client):
+            await TurboWebhooks.create_webhook(self.URLS, self.EVENTS, legacy_format)
+            await TurboWebhooks.update_webhook(legacy_format=legacy_format)
+
+        assert client.post.call_args.kwargs["data"] == {
+            "name": "signature",
+            "urls": self.URLS,
+            "events": self.EVENTS,
+            "legacyFormat": legacy_format,
+        }
+        assert client.patch.call_args.kwargs["data"] == {"legacyFormat": legacy_format}
+
+    @pytest.mark.asyncio
+    async def test_get_webhook_reads_legacy_format_back(self):
+        client = MagicMock()
+        client.get = AsyncMock(return_value={"legacyFormat": False})
+        with patch.object(TurboWebhooks, "_get_client", return_value=client):
+            webhook = await TurboWebhooks.get_webhook()
+
+        assert webhook["legacyFormat"] is False
+
+    @pytest.mark.asyncio
+    async def test_list_webhook_events_returns_products(self):
+        products = [{"key": "turboquote", "label": "TurboQuote", "events": [{"name": "quote.accepted"}]}]
+        client = MagicMock()
+        client.get = AsyncMock(return_value={"products": products})
+        with patch.object(TurboWebhooks, "_get_client", return_value=client):
+            result = await TurboWebhooks.list_webhook_events()
+
+        assert result == products
+        client.get.assert_called_once_with("/api/webhooks/events")

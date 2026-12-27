@@ -746,7 +746,7 @@ end
 
 ### TurboWebhooks (Signature Webhook)
 
-The `TurboWebhooks` module manages your organization's **signature webhook** — a single subscription to TurboDocx signature events. It also pairs with the `TurboDocxSdk.verify_webhook_signature` helper for incoming webhook receivers.
+The `TurboWebhooks` module manages your organization's **signature webhook**, a single subscription to TurboDocx events. It also pairs with the `TurboDocxSdk.verify_webhook_signature` helper for incoming webhook receivers.
 
 > **One webhook per org.** The SDK manages a single fixed-name webhook (`signature`) per org so SDK-managed and UI-managed webhooks stay in sync — what you create here also appears in the dashboard's Signature Webhooks settings page. To manage multiple webhooks per org, call the REST API directly.
 >
@@ -783,7 +783,7 @@ Recipient signs
 >
 > **A single-signer document never emits `signed` at all.** It emits `recipient_signed` (with `is_final_signer: true`), then `completed`.
 
-`TurboDocxSdk::WebhookEvent::ALL` is a frozen array of all 7 wire strings if you want to subscribe to everything. `events:` stays an array of plain strings, so the backend can add events without a gem release.
+`TurboDocxSdk::WebhookEvent::ALL` is a frozen array of all 7 wire strings if you want to subscribe to every signature event. `events:` stays an array of plain strings, so the backend can add events without a gem release.
 
 #### Configuration
 
@@ -813,7 +813,7 @@ created = TurboDocxSdk::TurboWebhooks.create_webhook(
     Events::COMPLETED,
     Events::VOIDED
   ]
-  # ...or subscribe to everything: events: TurboDocxSdk::WebhookEvent::ALL
+  # ...or subscribe to every signature event: events: TurboDocxSdk::WebhookEvent::ALL
 )
 
 # `secret` is shown ONCE here. Store it securely; it cannot be retrieved later.
@@ -838,6 +838,32 @@ TurboDocxSdk::TurboWebhooks.delete_webhook
 ```
 
 > **`urls` and `events` can never be empty.** They stay `min(1)` on the backend even on update, so `urls: []` is a 400, not a "clear this field" instruction — and there is no way to remove every URL from a webhook. `update_webhook` raises `TurboDocxSdk::ValidationError` before hitting the wire if you pass an empty or `nil` array. To leave a field unchanged, just omit the keyword. `urls` accepts **1-10** entries.
+
+#### Payload versions (v1 and v2)
+
+One webhook can carry events from every TurboDocx product, for example `quote.accepted` or `document.generated`. `list_webhook_events` returns them grouped by product; only events whose `availability` is `live` can be subscribed to. `legacy_format` picks the payload format:
+
+| | v1 (default) | v2 |
+|---|---|---|
+| `legacy_format` | `true`, or not set on create | `false` |
+| `version` | `"1.0"` | `"2.0"` |
+| Payload keys | snake_case (`event_id`, `document_id`) | camelCase (`eventId`, `documentId`) |
+| Event names | `signature.document.recipient_signed` | `signature.document.recipientSigned` |
+
+```ruby
+products = TurboDocxSdk::TurboWebhooks.list_webhook_events
+
+TurboDocxSdk::TurboWebhooks.create_webhook(
+  urls:          ["https://your-server.example.com/webhooks/turbodocx"],
+  events:        ["signature.document.completed", "quote.accepted"],
+  legacy_format: false # v2
+)
+
+# Or switch the existing webhook
+TurboDocxSdk::TurboWebhooks.update_webhook(legacy_format: false)
+```
+
+Update your receiver before you switch an existing webhook. You can subscribe with either spelling of a name, but a v2 delivery says `recipientSigned` and `finalizationFailed`, so the `recipient_signed` and `finalization_failed` constants do not match its `event` field. Payload fields change the same way (`is_final_signer` becomes `isFinalSigner`). Signature verification is the same for both versions.
 
 #### Test deliveries and replay
 

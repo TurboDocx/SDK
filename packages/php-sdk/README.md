@@ -530,7 +530,7 @@ The audit trail includes a cryptographic hash chain for tamper-evidence verifica
 
 ### TurboWebhooks (Signature Webhook)
 
-The `TurboWebhooks` class manages your organization's **signature webhook** — a single subscription to TurboDocx signature events. It also exposes a `verifyWebhookSignature` helper for incoming webhook receivers.
+The `TurboWebhooks` class manages your organization's **signature webhook**, a single subscription to TurboDocx events. It also exposes a `verifyWebhookSignature` helper for incoming webhook receivers.
 
 > **One webhook per org.** The SDK manages a single fixed-name webhook (`signature`) per org so SDK-managed and UI-managed webhooks stay in sync — what you create here also appears in the dashboard's Signature Webhooks settings page. To manage multiple webhooks per org, call the REST API directly.
 >
@@ -567,7 +567,7 @@ Recipient signs
 >
 > **A single-signer document never emits `signed` at all.** It emits `recipient_signed` (with `is_final_signer: true`), then `completed`.
 
-`WebhookEvent::all()` returns every wire string if you want to subscribe to everything. `events` stays `array<int, string>`, so the backend can add events without an SDK release.
+`WebhookEvent::all()` returns every wire string if you want to subscribe to every signature event. `events` stays `array<int, string>`, so the backend can add events without an SDK release.
 
 #### Configuration
 
@@ -601,7 +601,7 @@ $created = TurboWebhooks::createWebhook(
         WebhookEvent::COMPLETED->value,
         WebhookEvent::VOIDED->value,
     ],
-    // ...or subscribe to everything: events: WebhookEvent::all()
+    // ...or subscribe to every signature event: events: WebhookEvent::all()
 );
 // `secret` is shown ONCE here. Store it securely; it cannot be retrieved later.
 echo "Save this secret: {$created['secret']}";
@@ -624,6 +624,32 @@ TurboWebhooks::deleteWebhook();
 `updateWebhook` patches only the arguments you pass. The `urls` and `events` minimums still apply on
 update — to leave a list unchanged, **omit the argument** (leave it `null`). Passing `urls: []` or
 `events: []` sends an empty array and returns a 400; it does not clear the list.
+
+#### Payload versions (v1 and v2)
+
+One webhook can carry events from every TurboDocx product, for example `quote.accepted` or `document.generated`. `listWebhookEvents()` returns them grouped by product; only events whose `availability` is `live` can be subscribed to. `legacyFormat` picks the payload format:
+
+| | v1 (default) | v2 |
+|---|---|---|
+| `legacyFormat` | `true`, or not set on create | `false` |
+| `version` | `"1.0"` | `"2.0"` |
+| Payload keys | snake_case (`event_id`, `document_id`) | camelCase (`eventId`, `documentId`) |
+| Event names | `signature.document.recipient_signed` | `signature.document.recipientSigned` |
+
+```php
+$products = TurboWebhooks::listWebhookEvents();
+
+TurboWebhooks::createWebhook(
+    urls: ['https://your-server.example.com/webhooks/turbodocx'],
+    events: ['signature.document.completed', 'quote.accepted'],
+    legacyFormat: false, // v2
+);
+
+// Or switch the existing webhook
+TurboWebhooks::updateWebhook(legacyFormat: false);
+```
+
+Update your receiver before you switch an existing webhook. You can subscribe with either spelling of a name, but a v2 delivery says `recipientSigned` and `finalizationFailed`, so the `recipient_signed` and `finalization_failed` constants do not match its `event` field. Payload fields change the same way (`is_final_signer` becomes `isFinalSigner`). Signature verification is the same for both versions.
 
 #### Test deliveries and replay
 

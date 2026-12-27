@@ -100,6 +100,8 @@ export interface Webhook {
   urls: string[];
   events: WebhookEvent[];
   isActive: boolean;
+  /** `true` = v1 payloads, `false` = v2. Absent on an API that does not report it. */
+  legacyFormat?: boolean;
   createdOn: string;
   updatedOn: string;
 }
@@ -121,6 +123,8 @@ export interface CreateWebhookRequest {
   urls: string[];
   /** At least one event. */
   events: WebhookEvent[];
+  /** `false` = v2 (camelCase) payloads. Leave unset for the API default, v1. */
+  legacyFormat?: boolean;
 }
 
 export interface CreateWebhookResponse {
@@ -135,6 +139,28 @@ export interface UpdateWebhookRequest {
   /** Optional, but an empty array is a 400 — omit the key instead. */
   events?: WebhookEvent[];
   isActive?: boolean;
+  /** Payload version: `true` = v1, `false` = v2. Leave unset to keep the current one. */
+  legacyFormat?: boolean;
+}
+
+/** One subscribable event, as returned by `listWebhookEvents()`. */
+export interface WebhookEventCatalogEntry {
+  /** v2 name. */
+  name: WebhookEvent;
+  label: string;
+  description: string;
+  /** v1 name. */
+  legacyName: string;
+  adminOnly: boolean;
+  /** Only `live` events can be subscribed to. */
+  availability: "live" | "coming";
+}
+
+/** A product and its events. */
+export interface WebhookEventProduct {
+  key: string;
+  label: string;
+  events: WebhookEventCatalogEntry[];
 }
 
 export interface WebhookDelivery {

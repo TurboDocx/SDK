@@ -29,6 +29,7 @@ import {
   TestWebhookResponse,
   UpdateWebhookRequest,
   Webhook,
+  WebhookEventProduct,
   WebhookStats,
   WebhookStatsRequest,
   WebhookWithStats,
@@ -108,6 +109,14 @@ export class TurboWebhooks {
     return this.getClient().get<WebhookWithStats>(
       `/api/webhooks/${SIGNATURE_WEBHOOK_NAME}`,
     );
+  }
+
+  /** List every webhook event, grouped by product. */
+  public static async listWebhookEvents(): Promise<WebhookEventProduct[]> {
+    const catalog = await this.getClient().get<{ products: WebhookEventProduct[] }>(
+      '/api/webhooks/events',
+    );
+    return catalog.products;
   }
 
   /** Patch one or more fields on the signature webhook. */

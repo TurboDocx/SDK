@@ -699,7 +699,7 @@ logs, err := partner.GetPartnerAuditLogs(ctx, &turbodocx.ListAuditLogsRequest{
 
 ### TurboWebhooks (Signature Webhook)
 
-The `WebhooksClient` manages your organization's **signature webhook** — a single subscription to TurboDocx signature events. The package also exposes `VerifyWebhookSignature` for incoming webhook receivers.
+The `WebhooksClient` manages your organization's **signature webhook**, a single subscription to TurboDocx events. The package also exposes `VerifyWebhookSignature` for incoming webhook receivers.
 
 > **One webhook per org.** The SDK manages a single fixed-name webhook (`signature`) per org so SDK-managed and UI-managed webhooks stay in sync — what you create here also appears in the dashboard's Signature Webhooks settings page. To manage multiple webhooks per org, call the REST API directly.
 >
@@ -768,7 +768,7 @@ created, err := client.CreateWebhook(ctx, turbodocx.CreateWebhookRequest{
         turbodocx.WebhookEventCompleted,
         turbodocx.WebhookEventVoided,
     ),
-    // ...or subscribe to everything:
+    // ...or subscribe to every signature event:
     // Events: turbodocx.WebhookEventStrings(turbodocx.AllWebhookEvents...),
 })
 // `created.Secret` is shown ONCE here. Store it securely.
@@ -792,6 +792,33 @@ client.DeleteWebhook(ctx)
 `UpdateWebhook` patches only the fields you set. The `URLs` / `Events` minimums still apply on update —
 leave a field nil to keep it unchanged. An empty list is not a "clear": it cannot be used to remove all
 URLs or events.
+
+#### Payload versions (v1 and v2)
+
+One webhook can carry events from every TurboDocx product, for example `quote.accepted` or `document.generated`. `ListWebhookEvents(ctx)` returns them grouped by product; only events whose `availability` is `live` can be subscribed to. `LegacyFormat` picks the payload format:
+
+| | v1 (default) | v2 |
+|---|---|---|
+| `LegacyFormat` | `true`, or not set on create | `false` |
+| `version` | `"1.0"` | `"2.0"` |
+| Payload keys | snake_case (`event_id`, `document_id`) | camelCase (`eventId`, `documentId`) |
+| Event names | `signature.document.recipient_signed` | `signature.document.recipientSigned` |
+
+```go
+products, err := client.ListWebhookEvents(ctx)
+
+legacyFormat := false // v2
+created, err := client.CreateWebhook(ctx, turbodocx.CreateWebhookRequest{
+    URLs:         []string{"https://your-server.example.com/webhooks/turbodocx"},
+    Events:       []string{"signature.document.completed", "quote.accepted"},
+    LegacyFormat: &legacyFormat,
+})
+
+// Or switch the existing webhook
+client.UpdateWebhook(ctx, turbodocx.UpdateWebhookRequest{LegacyFormat: &legacyFormat})
+```
+
+Update your receiver before you switch an existing webhook. You can subscribe with either spelling of a name, but a v2 delivery says `recipientSigned` and `finalizationFailed`, so the `recipient_signed` and `finalization_failed` constants do not match its `event` field. Payload fields change the same way (`is_final_signer` becomes `isFinalSigner`). Signature verification is the same for both versions.
 
 #### Test deliveries and replay
 

@@ -1,5 +1,6 @@
 package com.turbodocx;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
 import java.io.IOException;
@@ -49,7 +50,7 @@ public class TurboWebhooks {
      * @param urls   HTTPS URLs, 1-10 entries (HTTP returns 400 ValidationException)
      * @param events Event types, at least 1. Prefer the {@link WebhookEvent} enum
      *     ({@code WebhookEvent.COMPLETED.getValue()}, or {@code WebhookEvent.allValues()}
-     *     for every event) over raw strings. Raw strings still work, so new backend
+     *     for every signature event) over raw strings. Raw strings still work, so new backend
      *     events need no SDK bump.
      * @return JsonObject with {@code id} and {@code secret}
      * @throws IOException if the request fails
@@ -57,10 +58,21 @@ public class TurboWebhooks {
      *     reserved {@code signature} name already exists for this org (HTTP 409)
      */
     public JsonObject createWebhook(List<String> urls, List<String> events) throws IOException {
+        return createWebhook(urls, events, null);
+    }
+
+    /**
+     * Same as {@link #createWebhook(List, List)}, with a choice of payload version.
+     *
+     * @param legacyFormat false for v2 (camelCase) payloads; null for the API default, v1
+     */
+    public JsonObject createWebhook(List<String> urls, List<String> events, Boolean legacyFormat)
+            throws IOException {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("name", SIGNATURE_NAME);
         body.put("urls", urls);
         body.put("events", events);
+        if (legacyFormat != null) body.put("legacyFormat", legacyFormat);
         JsonObject envelope = httpClient.post("/api/webhooks", body, JsonObject.class);
         return envelope.getAsJsonObject("data");
     }
@@ -71,6 +83,16 @@ public class TurboWebhooks {
      */
     public JsonObject getWebhook() throws IOException {
         return httpClient.get("/api/webhooks/" + SIGNATURE_NAME, JsonObject.class);
+    }
+
+    /**
+     * List every webhook event, grouped by product. Each product has {@code key},
+     * {@code label} and {@code events}; each event has {@code name} (v2),
+     * {@code legacyName} (v1), {@code label}, {@code description}, {@code adminOnly}
+     * and {@code availability}. Only {@code live} events can be subscribed to.
+     */
+    public JsonArray listWebhookEvents() throws IOException {
+        return httpClient.get("/api/webhooks/events", JsonObject.class).getAsJsonArray("products");
     }
 
     /**
@@ -89,6 +111,16 @@ public class TurboWebhooks {
      *     (HTTP 409)
      */
     public JsonObject updateWebhook(List<String> urls, List<String> events, Boolean isActive) throws IOException {
+        return updateWebhook(urls, events, isActive, null);
+    }
+
+    /**
+     * Same as {@link #updateWebhook(List, List, Boolean)}, and can change the payload version.
+     *
+     * @param legacyFormat true for v1 payloads, false for v2; null to keep the current one
+     */
+    public JsonObject updateWebhook(List<String> urls, List<String> events, Boolean isActive,
+                                    Boolean legacyFormat) throws IOException {
         if (urls != null && urls.isEmpty()) {
             throw new TurboDocxException.ValidationException(
                     "urls must contain at least one URL. Pass null to leave it unchanged.");
@@ -102,6 +134,7 @@ public class TurboWebhooks {
         if (urls != null) body.put("urls", urls);
         if (events != null) body.put("events", events);
         if (isActive != null) body.put("isActive", isActive);
+        if (legacyFormat != null) body.put("legacyFormat", legacyFormat);
 
         JsonObject envelope = httpClient.patch("/api/webhooks/" + SIGNATURE_NAME, body, JsonObject.class);
         return envelope.getAsJsonObject("data");
