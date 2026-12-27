@@ -81,7 +81,7 @@ func (e WebhookEvent) String() string {
 //	    turbodocx.WebhookEventCompleted,
 //	)
 //
-//	// ...or subscribe to everything:
+//	// ...or subscribe to every signature event:
 //	Events: turbodocx.WebhookEventStrings(turbodocx.AllWebhookEvents...)
 func WebhookEventStrings(events ...WebhookEvent) []string {
 	out := make([]string, len(events))

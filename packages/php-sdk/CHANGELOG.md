@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `TurboWebhooks::createWebhook()` and `updateWebhook()` take an optional `$legacyFormat` (`false` = v2 camelCase payloads, `true` = v1). Nothing is sent when it is left out.
+- `TurboWebhooks::listWebhookEvents()` lists the webhook events of every product (`GET /api/webhooks/events`).
+
 ## [0.9.0] - 2026-10-20
 
 ### Added

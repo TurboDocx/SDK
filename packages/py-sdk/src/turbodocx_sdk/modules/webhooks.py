@@ -105,6 +105,7 @@ class TurboWebhooks:
         cls,
         urls: List[str],
         events: List[str],
+        legacy_format: Optional[bool] = None,
     ) -> Dict[str, Any]:
         """
         Create the org's signature webhook.
@@ -114,8 +115,10 @@ class TurboWebhooks:
                 Min 1, max 10.
             events: List of event types. Min 1. Prefer the exported constants
                 (WEBHOOK_EVENT_COMPLETED, WEBHOOK_EVENT_RECIPIENT_SIGNED, ...)
-                over raw strings; WEBHOOK_EVENTS holds all 7. Plain strings are
+                over raw strings; WEBHOOK_EVENTS holds the signature events. Plain strings are
                 still accepted so new backend events work without an SDK bump.
+            legacy_format: False for v2 (camelCase) payloads. Leave as None for
+                the API default, v1.
 
         Returns:
             Dict with `id` and `secret`. The `secret` is shown ONCE; store it
@@ -126,10 +129,10 @@ class TurboWebhooks:
             ConflictError: if a webhook with this name already exists (HTTP 409)
             AuthorizationError: if the API key lacks admin role
         """
-        envelope = await cls._get_client().post(
-            "/api/webhooks",
-            data={"name": SIGNATURE_WEBHOOK_NAME, "urls": urls, "events": events},
-        )
+        body: Dict[str, Any] = {"name": SIGNATURE_WEBHOOK_NAME, "urls": urls, "events": events}
+        if legacy_format is not None:
+            body["legacyFormat"] = legacy_format
+        envelope = await cls._get_client().post("/api/webhooks", data=body)
         return envelope["data"]
 
     @classmethod
@@ -143,12 +146,26 @@ class TurboWebhooks:
         )
 
     @classmethod
+    async def list_webhook_events(cls) -> List[Dict[str, Any]]:
+        """
+        List every webhook event, grouped by product.
+
+        Returns:
+            List of `{key, label, events}` products. Each event has `name` (v2),
+            `legacyName` (v1), `label`, `description`, `adminOnly` and
+            `availability`. Only "live" events can be subscribed to.
+        """
+        catalog = await cls._get_client().get("/api/webhooks/events")
+        return catalog["products"]
+
+    @classmethod
     async def update_webhook(
         cls,
         *,
         urls: Optional[List[str]] = None,
         events: Optional[List[str]] = None,
         is_active: Optional[bool] = None,
+        legacy_format: Optional[bool] = None,
     ) -> Dict[str, Any]:
         """
         Patch one or more fields on the signature webhook.
@@ -158,6 +175,9 @@ class TurboWebhooks:
         `urls` and `events` are optional, but they still enforce their minimums
         when present: passing an empty list is a 400. Leave the argument as None
         to leave the field untouched. `urls` also caps at 10 entries.
+
+        `legacy_format` sets the payload version (True = v1, False = v2); None
+        keeps the current one.
         """
         body: Dict[str, Any] = {}
         if urls is not None:
@@ -166,6 +186,8 @@ class TurboWebhooks:
             body["events"] = events
         if is_active is not None:
             body["isActive"] = is_active
+        if legacy_format is not None:
+            body["legacyFormat"] = legacy_format
 
         envelope = await cls._get_client().patch(
             f"/api/webhooks/{SIGNATURE_WEBHOOK_NAME}",

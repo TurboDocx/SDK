@@ -70,7 +70,7 @@ WebhookEvent = Literal[
     "signature.document.finalization_failed",
     "signature.document.voided",
 ]
-"""The 7 events the backend dispatches today (type hint only, not a runtime check)."""
+"""The 7 signature events (type hint only, not a runtime check)."""
 
 
 WEBHOOK_EVENTS: Tuple[str, ...] = (

@@ -722,3 +722,74 @@ describe("WEBHOOK_EVENTS", () => {
     });
   });
 });
+
+describe("TurboWebhooks payload versions", () => {
+  const urls = ["https://example.com/hook"];
+  const events = ["quote.accepted"];
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it("omits legacyFormat on create and update when unset", async () => {
+    const post = jest.fn().mockResolvedValue({ data: { id: "wh_1", secret: "s" } });
+    const patch = jest.fn().mockResolvedValue({ data: {} });
+    MockedHttpClient.prototype.post = post;
+    MockedHttpClient.prototype.patch = patch;
+    configure();
+
+    await TurboWebhooks.createWebhook({ urls, events });
+    await TurboWebhooks.updateWebhook({ isActive: true });
+
+    expect(post.mock.calls[0][1]).not.toHaveProperty("legacyFormat");
+    expect(patch.mock.calls[0][1]).not.toHaveProperty("legacyFormat");
+  });
+
+  it.each([false, true])("sends legacyFormat: %s on create and update", async (legacyFormat) => {
+    const post = jest.fn().mockResolvedValue({ data: { id: "wh_1", secret: "s" } });
+    const patch = jest.fn().mockResolvedValue({ data: {} });
+    MockedHttpClient.prototype.post = post;
+    MockedHttpClient.prototype.patch = patch;
+    configure();
+
+    await TurboWebhooks.createWebhook({ urls, events, legacyFormat });
+    await TurboWebhooks.updateWebhook({ legacyFormat });
+
+    expect(post.mock.calls[0][1]).toStrictEqual({ name: "signature", urls, events, legacyFormat });
+    expect(patch.mock.calls[0][1]).toStrictEqual({ legacyFormat });
+  });
+
+  it("reads legacyFormat back", async () => {
+    jest.spyOn(MockedHttpClient.prototype, "get").mockResolvedValue({ legacyFormat: false });
+    configure();
+
+    const webhook = await TurboWebhooks.getWebhook();
+
+    expect(webhook.legacyFormat).toBe(false);
+  });
+
+  it("lists the subscribable events by product", async () => {
+    const products = [
+      {
+        key: "turboquote",
+        label: "TurboQuote",
+        events: [
+          {
+            name: "quote.accepted",
+            label: "Quote accepted",
+            description: "A quote is accepted",
+            legacyName: "quote.accepted",
+            adminOnly: false,
+            availability: "live",
+          },
+        ],
+      },
+    ];
+    const get = jest.fn().mockResolvedValue({ products });
+    MockedHttpClient.prototype.get = get;
+    configure();
+
+    await expect(TurboWebhooks.listWebhookEvents()).resolves.toStrictEqual(products);
+    expect(get).toHaveBeenCalledWith("/api/webhooks/events");
+  });
+});

@@ -63,17 +63,17 @@ module TurboDocxSdk
       # @param urls [Array<String>] HTTPS-only endpoint URLs, 1-10 (HTTP returns 400)
       # @param events [Array<String>] subscribed event types (at least 1). Prefer
       #   the +TurboDocxSdk::WebhookEvent+ constants (+WebhookEvent::COMPLETED+, or
-      #   +WebhookEvent::ALL+ for every event) over raw strings. Raw strings still
+      #   +WebhookEvent::ALL+ for every signature event) over raw strings. Raw strings still
       #   work, so new backend events need no gem bump.
+      # @param legacy_format [Boolean, nil] false for v2 (camelCase) payloads.
+      #   Leave nil for the API default, v1.
       # @return [Hash] { "id" => ..., "secret" => ... }
       # @raise [ConflictError] if the signature webhook already exists
       # @raise [ValidationError] on invalid request data (e.g. non-HTTPS url)
-      def create_webhook(urls:, events:)
-        client = get_client
-        envelope = client.post(
-          "/api/webhooks",
-          { "name" => SIGNATURE_WEBHOOK_NAME, "urls" => urls, "events" => events }
-        )
+      def create_webhook(urls:, events:, legacy_format: nil)
+        body = { "name" => SIGNATURE_WEBHOOK_NAME, "urls" => urls, "events" => events }
+        body["legacyFormat"] = legacy_format unless legacy_format.nil?
+        envelope = get_client.post("/api/webhooks", body)
         envelope["data"]
       end
 
@@ -83,6 +83,15 @@ module TurboDocxSdk
       # @raise [NotFoundError] if the signature webhook does not exist
       def get_webhook
         get_client.get("/api/webhooks/#{SIGNATURE_WEBHOOK_NAME}")
+      end
+
+      # List every webhook event, grouped by product. Each event has "name" (v2),
+      # "legacyName" (v1), "label", "description", "adminOnly" and
+      # "availability". Only "live" events can be subscribed to.
+      #
+      # @return [Array<Hash>] products: { "key" => ..., "label" => ..., "events" => [...] }
+      def list_webhook_events
+        get_client.get("/api/webhooks/events")["products"]
       end
 
       # Patch one or more fields on the signature webhook. Only fields the
@@ -96,11 +105,13 @@ module TurboDocxSdk
       # @param urls [Array<String>] HTTPS-only endpoint URLs (1-10)
       # @param events [Array<String>] subscribed event types (at least 1)
       # @param is_active [Boolean] enable/disable delivery
+      # @param legacy_format [Boolean, nil] payload version: true = v1,
+      #   false = v2; nil keeps the current one
       # @return [Hash] the updated webhook
       # @raise [NotFoundError] if the signature webhook does not exist
       # @raise [ValidationError] if urls or events is provided but empty/nil, or
       #   on invalid request data (e.g. non-HTTPS url)
-      def update_webhook(urls: :__unset, events: :__unset, is_active: :__unset)
+      def update_webhook(urls: :__unset, events: :__unset, is_active: :__unset, legacy_format: nil)
         patch = {}
 
         unless urls == :__unset
@@ -122,6 +133,7 @@ module TurboDocxSdk
         end
 
         patch["isActive"] = is_active unless is_active == :__unset
+        patch["legacyFormat"] = legacy_format unless legacy_format.nil?
 
         envelope = get_client.patch("/api/webhooks/#{SIGNATURE_WEBHOOK_NAME}", patch)
         envelope["data"]

@@ -4,7 +4,7 @@ info:
   version: 0.8.0
   description: 'OpenAPI description of the TurboDocx HTTP API, generated from the `@turbodocx/sdk` TypeScript
     SDK (v0.8.0, `main`). Covers Deliverable (document generation), TurboSign (e-signatures), TurboQuote
-    (quotes/CPQ), TurboPartner (partner org management) and TurboWebhooks (signature webhook management).
+    (quotes/CPQ), TurboPartner (partner org management) and TurboWebhooks (webhook management).
 
 
     Authentication: every request sends `Authorization: Bearer <API key>`. All operations except TurboPartner
@@ -40,7 +40,7 @@ tags:
   description: Partner-managed organizations, users and API keys. Authenticates with a partner API key;
     no org header.
 - name: TurboWebhooks
-  description: Signature webhook subscription management.
+  description: Webhook subscription management.
 paths:
   /v1/deliverable:
     get:
@@ -3899,7 +3899,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/GenericRequest'
+              allOf:
+              - $ref: '#/components/schemas/GenericRequest'
+              - type: object
+                properties:
+                  legacyFormat:
+                    type: boolean
+                    description: 'Payload version. true or omitted: v1 (snake_case). false: v2 (camelCase).'
       responses:
         '200':
           description: Success.
@@ -3917,6 +3923,26 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /api/webhooks/events:
+    get:
+      tags:
+      - TurboWebhooks
+      operationId: getApiWebhooksEvents
+      summary: GET /api/webhooks/events
+      description: Every webhook event, grouped by product, under data.products.
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '429':
           $ref: '#/components/responses/TooManyRequests'
   /api/webhooks/{name}:
@@ -3966,7 +3992,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/GenericRequest'
+              allOf:
+              - $ref: '#/components/schemas/GenericRequest'
+              - type: object
+                properties:
+                  legacyFormat:
+                    type: boolean
+                    description: 'Payload version. true: v1. false: v2. Omit to keep the current one.'
       responses:
         '200':
           description: Success.
